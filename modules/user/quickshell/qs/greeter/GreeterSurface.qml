@@ -41,7 +41,7 @@ PanelWindow {
     Image {
         anchors.fill: parent
 
-        source: "../saturn-rings.jpg"
+        source: Style.wallpaperSource
 
         fillMode: Image.PreserveAspectCrop
         asynchronous: true

@@ -6,7 +6,7 @@ let
   font = "${pkgs.nerd-fonts.space-mono}/share/fonts/truetype/NerdFonts/SpaceMono/SpaceMonoNerdFont-Regular.ttf";
 
   sprites = pkgs.callPackage ../saturn-stage/sprites.nix {
-    wallpaper = ../../user/quickshell/qs/saturn-rings.jpg;
+    wallpaper = import ../../user/quickshell/wallpaper.nix;
     inherit font;
     # BOOT rather than a SELECT of its own, and not only because there is no
     # LUKS prompt at this stage to need the other one: the splash opens on this

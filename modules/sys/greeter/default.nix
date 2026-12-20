@@ -26,6 +26,13 @@
 let
   hyprland = config.programs.hyprland.package;
 
+  # The same single source of truth the bar, hyprpaper, GRUB and Plymouth
+  # read. The greeter's QML reaches it via a relative "../../<name>" from
+  # qs/greeter/, so the name has to come from here too rather than being
+  # hardcoded again below.
+  wallpaper = import ../../user/quickshell/wallpaper.nix;
+  wallpaperName = baseNameOf wallpaper;
+
   # Every session this machine can start, as .desktop files. GDM used to read
   # this directory on our behalf; with greetd nobody does, so the list below is
   # built from it at build time.
@@ -209,7 +216,10 @@ let
   #
   # Checked here so that mistake is a failed rebuild rather than a machine you
   # cannot log into.
-  greeterQs = pkgs.runCommandLocal "greetd-qs" { src = ../../user/quickshell/qs; } ''
+  greeterQs = pkgs.runCommandLocal "greetd-qs" {
+    src = ../../user/quickshell/qs;
+    inherit wallpaper wallpaperName;
+  } ''
     missing=
     for qmldir in $(find $src -name qmldir); do
       dir=$(dirname "$qmldir")
@@ -232,7 +242,12 @@ let
       exit 1
     fi
 
-    cp -r $src $out
+    # The wallpaper lives next to qs/, not inside it (same layout as the bar's
+    # checkout), so it is published as a sibling here too: qs/greeter's
+    # "../../<name>" lands on $out/<name> either way.
+    mkdir -p $out
+    cp -r $src $out/qs
+    cp $wallpaper $out/$wallpaperName
   '';
 in
 {
@@ -259,7 +274,8 @@ in
 
   # The greeter's copy of the shell. Read-only, world-readable, and identical
   # to what the bar runs, so components stay shared rather than forked.
-  environment.etc."greetd/qs".source = greeterQs;
+  environment.etc."greetd/qs".source = "${greeterQs}/qs";
+  environment.etc."greetd/${wallpaperName}".source = "${greeterQs}/${wallpaperName}";
   environment.etc."greetd/config/hypr/hyprland.lua".source = greeterLua;
   environment.etc."greetd/sessions.json".source = sessionsJson;
 

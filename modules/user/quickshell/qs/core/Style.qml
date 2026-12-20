@@ -19,6 +19,11 @@ Singleton {
     readonly property color neutral: "#8b8a99"
     readonly property string fontFamily: "SpaceMono Nerd Font"
 
+    // Background image for the bar and the greeter. Kept in sync by hand with
+    // modules/user/quickshell/qs/wallpaper.nix, the Nix-side source of truth —
+    // QML can't import a Nix value directly.
+    readonly property string wallpaperSource: "../../anime-cafe.jpg"
+
     readonly property int duration: 250
     readonly property real corner: 18
     readonly property real cornerSmall: 13

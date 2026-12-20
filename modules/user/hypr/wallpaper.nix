@@ -9,7 +9,7 @@
       wallpaper = [
         {
           monitor = "*";
-          path = "${../quickshell/qs/saturn-rings.jpg}";
+          path = "${import ../quickshell/wallpaper.nix}";
         }
       ];
     };

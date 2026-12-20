@@ -9,7 +9,7 @@ let
   sprites = pkgs.callPackage ../saturn-stage/sprites.nix {
     # The same file the bar, hyprpaper and the greeter draw, so all three
     # stages of the boot share one image rather than three copies that drift.
-    wallpaper = ../../user/quickshell/qs/saturn-rings.jpg;
+    wallpaper = import ../../user/quickshell/wallpaper.nix;
 
     inherit font;
 
