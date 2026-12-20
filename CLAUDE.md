@@ -4,7 +4,8 @@ A flake-based NixOS + home-manager setup for a single host, `msi-laptop`. System
 config lives in `modules/sys/` (imported by `hosts/msi-laptop/default.nix`);
 user/session config lives in `modules/user/` (imported by `home.nix`). The
 desktop itself (bar, panels, greeter, lock screen) is a hand-rolled Quickshell/
-QML tree under `modules/user/quickshell/qs/`.
+QML tree under `modules/user/quickshell/qs/` — see that directory's
+`README.md` for how it's structured before making changes there.
 
 ## Verifying changes
 
