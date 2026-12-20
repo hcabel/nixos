@@ -7,7 +7,8 @@
 
 let
   nvimConfigDir = "${config.xdg.configHome}/nvim";
-  nvimConfigRepo = "git@github.com:hcabel/neovim-config.git";
+  nvimConfigRepo = "https://github.com/hcabel/neovim-config.git";
+  nvimConfigPush = "git@github.com:hcabel/neovim-config.git";
 in
 {
   programs.neovim = {
@@ -54,7 +55,9 @@ in
   # Clone config on a machine if it doesn't exist yet
   home.activation.cloneNvimConfig = lib.hm.dag.entryBefore [ "writeBoundary" ] ''
     if [ ! -e "${nvimConfigDir}" ] && [ ! -L "${nvimConfigDir}" ]; then
-      run ${pkgs.git}/bin/git clone ${nvimConfigRepo} "${nvimConfigDir}"
+      run ${pkgs.git}/bin/git clone ${nvimConfigRepo} "${nvimConfigDir}" \
+        && run ${pkgs.git}/bin/git -C "${nvimConfigDir}" remote set-url --push origin ${nvimConfigPush} \
+        || echo "cloningNvimConfig: clone failed!";
     fi
   '';
 }
