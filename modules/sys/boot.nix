@@ -1,7 +1,11 @@
 { ... }:
 
 {
-  # The bootloader itself, and the theme on its menu, live in modules/sys/grub.
+  boot.loader.systemd-boot = {
+    enable = true;
+    configurationLimit = 3;
+  };
+
   boot.loader.efi.canTouchEfiVariables = true;
 
   # Five seconds, same as the systemd-boot menu this replaced.
