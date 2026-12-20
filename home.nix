@@ -16,6 +16,10 @@
 
   gtk = {
     enable = true;
+    # Dark everywhere, not just in GTK: home-manager also turns this into dconf's
+    # color-scheme key, and that key is what xdg-desktop-portal-gtk serves as the
+    # org.freedesktop.appearance setting Firefox and the Electron apps read from.
+    colorScheme = "dark";
     font = {
       name = "SpaceMono Nerd Font";
       size = 11;
