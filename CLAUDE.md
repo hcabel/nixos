@@ -29,20 +29,16 @@ editing the actual encrypted values is always on the user.
 
 ## Comments
 
-Default to no comment. Only add one when it carries a non-obvious *why* — a
-hidden constraint, a trade-off, a workaround, something that would surprise a
-reader — never to restate what the code already says.
+The general rule — comment only a non-obvious *why*, inline for a clause,
+filled prose paragraph above the code for anything longer — lives in
+`~/.claude/CLAUDE.md`. What's specific to this repo:
 
-When a comment is warranted:
-
-- A single short clause can go as a trailing inline comment, e.g.
-  `pull.rebase = true; # rebase instead of merge on pull`.
-- Multi-sentence reasoning goes as its own paragraph block directly above the
-  code, written as filled prose — see `hosts/msi-laptop/vm.nix` or
+- Comments here run **80–90 cols**. See `hosts/msi-laptop/vm.nix` or
   `modules/sys/plymouth/default.nix` for the house style.
-- Fill each line to use the available width (comments in this repo run
-  80–90 cols) before wrapping to the next one. Don't leave a short orphan line
-  dangling at the end of a paragraph:
+- A trailing inline comment looks like
+  `pull.rebase = true; # rebase instead of merge on pull`.
+- Fill each line to use the available width before wrapping to the next one.
+  Don't leave a short orphan line dangling at the end of a paragraph:
 
   ```
   # Bad — wrapped too early, leaves an orphan word on its own line
@@ -59,8 +55,11 @@ When a comment is warranted:
   of only touching the line you're adding to — appending a word or clause to
   just the last line is what produces the ragged wrap above.
 
-## Commit messages
+## Agent context
 
-Lowercase, imperative, describe the user-facing behavior or the *why*, not a
-`feat:`/`fix:` prefix — e.g. `make a greeter that fails to load say why`,
-`stop the boot handover flashing black between stages`.
+`modules/user/ai/claude/` is the source of `~/.claude` — the global
+`CLAUDE.md` loaded into every session on this machine, plus the shared skills
+and agents. It's linked out-of-store, so edits there apply to the next
+session without a rebuild, but a *new* skill or agent file needs one before
+its symlink exists. The commit-message rule and the general comment rule both
+live in that global file.

@@ -5,7 +5,7 @@
     modules/user/video-production.nix
     modules/user/git.nix
     modules/user/nvim.nix
-    modules/user/ai.nix
+    modules/user/ai
     modules/user/hypr
     modules/user/cursor.nix
     modules/user/terminal.nix
