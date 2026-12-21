@@ -45,6 +45,15 @@ in
     ];
   };
 
+  # Unlike a bind, a gesture takes one table rather than positional arguments,
+  # so there is no _args here. The body runs once when the swipe completes;
+  # a gesture that follows the fingers takes a table of start/update/finish
+  # instead, which nothing here needs yet.
+  gesture = fingers: direction: body: {
+    inherit fingers direction;
+    action = mkLuaInline "function() ${body} end";
+  };
+
   on = event: body: {
     _args = [
       event

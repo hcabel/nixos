@@ -1,7 +1,11 @@
 { lib, ... }:
 
 let
-  inherit (import ./lib.nix lib) bind bindOpts;
+  inherit (import ./lib.nix lib)
+    bind
+    bindOpts
+    gesture
+    ;
 
   mod = "SUPER";
 
@@ -27,6 +31,24 @@ let
   qscall = "qs -c hcabel ipc call";
 in
 {
+  # Gestures live here rather than beside the other settings because they are
+  # binds in everything but name: the vertical pair below is the touchpad twin
+  # of the environment arrows further down.
+  #
+  # Up for the environment *below*, which only reads backwards written out:
+  # every other gesture here moves the view with the fingers, so dragging up
+  # has to pull the row below into place or the two axes disagree.
+  wayland.windowManager.hyprland.settings.gesture = [
+    {
+      fingers = 3;
+      direction = "horizontal";
+      action = "workspace";
+    }
+
+    (gesture 3 "up" ''hl.exec_cmd("${qscall} env focusEnv next")'')
+    (gesture 3 "down" ''hl.exec_cmd("${qscall} env focusEnv prev")'')
+  ];
+
   wayland.windowManager.hyprland.settings.bind = [
     # ── launching ──────────────────────────────────────────────────────────
     # Routed through quickshell so the terminal starts in the current task's

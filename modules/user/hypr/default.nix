@@ -25,12 +25,6 @@ in
     systemd.enable = false; # uwsm manages the session
 
     settings = {
-      gesture = {
-        fingers = 3;
-        direction = "horizontal";
-        action = "workspace";
-      };
-
       monitor = {
         output = "";
         mode = "preferred";
