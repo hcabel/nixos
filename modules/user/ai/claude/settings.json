@@ -30,7 +30,11 @@
     ],
     "defaultMode": "plan"
   },
-  "effortLevel": "xhigh",
-  "theme": "dark",
-  "model": "opus"
+  "model": "opus",
+  "statusLine": {
+    "type": "command",
+    "command": "claude-usage"
+  },
+  "effortLevel": "high",
+  "theme": "dark"
 }

@@ -33,6 +33,8 @@ let
     );
 in
 {
+  imports = [ ./usage.nix ];
+
   # openspec comes from unstable because 26.05 pins it to 1.4.1, a major version
   # behind upstream. The v1 CLI has a different command set from the one the
   # openspec.dev docs describe, so the release branch version is effectively

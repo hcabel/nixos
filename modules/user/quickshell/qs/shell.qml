@@ -167,7 +167,10 @@ ShellRoot {
                     PowerButton {}
                 ]
 
-                barLeft: EnvStrip {}
+                barLeft: [
+                    EnvStrip {},
+                    Credit {}
+                ]
 
                 barCenter: Workspaces {
                     screen: instance.modelData

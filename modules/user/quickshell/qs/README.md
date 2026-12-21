@@ -20,9 +20,10 @@ screen rather than forked.
 ## Directories
 
 - **`core/`** — the layout engine and the state everything else reads.
-  Singletons (`Audio`, `Backlight`, `Bluetooth`, `Notifications`, `OsdState`,
-  `PanelState`, `PowerMode`, `RailPath`, `Style`, `SystemStats`, `TabState`,
-  `TaskEnv`) are each the one place that owns a piece of hardware/daemon state
+  Singletons (`Audio`, `Backlight`, `Bluetooth`, `ClaudeUsage`, `Notifications`,
+  `OsdState`, `PanelState`, `PowerMode`, `RailPath`, `Style`, `SystemStats`,
+  `TabState`, `TaskEnv`) are each the one place that owns a piece of
+  hardware/daemon state
   or UI state — callers read them, they don't track anything themselves. The
   non-singleton pieces (`Background`, `Bar`, `ExclusionZone`, `Frame`,
   `Fullscreen`, `Panel`, `RailShadow`, `Tab`) are the composable building
@@ -31,7 +32,7 @@ screen rather than forked.
   `Meter`, `BarChip`, notification rows/cards, `OsdGauge`, …) built from
   `core/Style` tokens. No daemon access, no singletons.
 - **`modules/`** — the bar's actual content. One file per chip
-  (`Battery`, `BluetoothButton`, `Clock`, `EnvStrip`, `Performance`,
+  (`Battery`, `BluetoothButton`, `Clock`, `Credit`, `EnvStrip`, `Performance`,
   `PowerButton`, `Volume`, `Workspaces`), dropped into
   `Frame`'s `barLeft`/`barCenter`/`barRight` slots in `shell.qml`. `EnvStrip`
   holds `barLeft` — a bead per task environment, named only for the current
@@ -122,6 +123,22 @@ environment number spent on a task that has finished. Only the binding goes; the
 worktree is untouched, and is still only ever removed from the picker. An
 environment that has never held a window is exempt, because that is also what a
 freshly created one looks like until its agent maps its first window.
+
+**Claude usage.** `ClaudeUsage` (`core/ClaudeUsage.qml`) is the one piece of
+state the shell does not source itself. Claude Code exposes the subscription's
+five-hour and weekly rate-limit windows only to its status-line command, so
+`claude-usage` (`modules/user/ai/usage.nix`) is both that status line and this
+sensor: it folds every session's report into
+`$XDG_STATE_HOME/hcabel-shell/claude-usage.json`, beside `envs.json`, and the
+singleton watches that file. Nothing here reaches for the network or for a
+credential.
+
+Two consequences shape the singleton. Nothing writes between sessions, so a
+window reaching its `resets_at` is something it has to notice on its own clock
+rather than wait to be told — hence the timer. And its `FileView` sets
+`preload: true`: a `FileView` only loads when something calls `text()`, blocks
+on the first load, or is preloaded, and reading in `onLoaded` is none of those,
+so without it `loaded` never fires and the chip silently stays hidden.
 
 **IPC.** `shell.qml` registers four `IpcHandler` targets — `panels`, `tabs`,
 `osd`, `env` — reachable as `qs -c hcabel ipc call <target> <fn> …`. This is
