@@ -180,6 +180,10 @@ Singleton {
 
         delete next[env];
         root.persist(next);
+
+        // Or the number, handed out again later, would start out already marked
+        // and be reaped before its agent could map a window.
+        delete root.everOccupied[env];
     }
 
     function persist(next) {
@@ -435,6 +439,71 @@ Singleton {
             root.focusEnvSlot(landing, root.landingSlot(landing));
 
         return "";
+    }
+
+    // --- reaping ---------------------------------------------------------
+    // An environment is a task, and a task with nothing open in it is over.
+    // Leaving the binding behind would keep a bead in the bar, count against
+    // freeEnv() and send landingSlot() into the terminal slot of a task that no
+    // longer exists. Only the binding goes: the worktree is removed from the
+    // picker and nowhere else.
+
+    // A signature rather than an object, so the change signal fires on an
+    // actual transition instead of on every re-evaluation. envOccupied() reads
+    // the Hyprland models, which is what makes this re-evaluate at all when a
+    // window maps or closes.
+    readonly property string occupancy: {
+        const parts = [];
+
+        for (const key in root.registry)
+            parts.push(key + ":" + (root.envOccupied(Number(key)) ? 1 : 0));
+
+        return parts.join(",");
+    }
+
+    // Environments that have held a window at least once. Nothing created could
+    // survive without it: between bind() and the agent mapping its first
+    // window, an environment is bound and empty, which on its own looks exactly
+    // like a task that has just been finished.
+    //
+    // The consequence is that an environment left bound and empty when the
+    // shell went down is never reaped, since this starts over on each start.
+    // The keybind and the picker still remove it.
+    property var everOccupied: ({})
+
+    onOccupancyChanged: {
+        for (const key in root.registry) {
+            if (root.envOccupied(Number(key)))
+                root.everOccupied[key] = true;
+        }
+
+        reaper.restart();
+    }
+
+    // Occupancy is read again rather than taken from the signature that
+    // scheduled this: the delay is there for a client that closes its window
+    // and immediately maps a replacement, which reads as an empty environment
+    // in between.
+    function reapEmpty() {
+        // Over a copy of the keys, because each removeEnv() rewrites the
+        // registry being walked.
+        for (const key of Object.keys(root.registry)) {
+            const env = Number(key);
+
+            if (env < root.firstTaskEnv || !root.everOccupied[key])
+                continue;
+
+            if (!root.envOccupied(env))
+                root.removeEnv(env);
+        }
+    }
+
+    Timer {
+        id: reaper
+
+        interval: 750
+
+        onTriggered: root.reapEmpty()
     }
 
     function state() {
