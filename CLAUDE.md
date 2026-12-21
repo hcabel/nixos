@@ -18,6 +18,10 @@ QML tree under `modules/user/quickshell/qs/` — see that directory's
 - Never run `nixos-rebuild switch` without explicit go-ahead. Default to: once
   `dry-build` is clean, tell the user it looks ready and let them apply and
   test it themselves. Only run `switch` yourself if they explicitly ask you to.
+- `os` builds `~/nixos/.live`, not the worktree you are in, and refuses outright
+  when those differ — so `os build` is not a substitute for the `dry-build`
+  above, which does build the current tree. Pointing `.live` somewhere is the
+  user's call: it also moves `~/.claude` and the running desktop's QML.
 
 ## Secrets
 

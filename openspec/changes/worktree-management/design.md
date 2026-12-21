@@ -196,10 +196,12 @@ Explicit wins because the thing being chosen is which branch the running desktop
 shell and the agent context are read from, and that deserves to be a visible act
 rather than a side effect of whichever rebuild ran last.
 
-Flipped by hand, never by `task-env`. Repointing it on environment switch was
-considered and rejected outright: switching tasks would reload the bar from
-another branch's QML, which is a spectacular way to break the desktop while
-doing something unrelated.
+Never repointed as a side effect. Doing it on environment switch was considered
+and rejected outright: switching tasks would reload the bar from another branch's
+QML, which is a spectacular way to break the desktop while doing something
+unrelated. The flip is its own deliberate act — `task-env live <tree>`, added
+later, which exists because `ln -sfn` is the only correct form and a missing `-n`
+nests the new link inside its own target with no feedback at all.
 
 ## Risks / Trade-offs
 
