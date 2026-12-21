@@ -12,18 +12,16 @@
 #   Intel UHD (Raptor Lake)   0000:00:02.0   ->  eDP-1 (laptop panel), HDMI-A-1
 #   NVIDIA RTX 4060 Laptop    0000:01:00.0   ->  DP-1
 #
-# So the desktop runs entirely on the Intel GPU. That is not a compromise: it
-# covers every display this laptop actually uses, and it lets the 4060 stay
-# powered down. Confirm it is asleep with
+# So the desktop runs entirely on the Intel GPU, which covers every display this
+# laptop actually uses and lets the 4060 stay powered down. Confirm it is asleep
+# with
 #
 #   cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status   # -> suspended
 #
-# The 4060 is on-demand hardware rather than idle hardware. Run a single
-# program on it with `nvidia-offload <prog>`; CUDA and NVENC (DaVinci Resolve,
-# ffmpeg, OBS) reach it directly without needing any of that.
-#
-# Known cost of this design: DP-1 is unreachable, because nothing here drives
-# the NVIDIA card's outputs. Use HDMI for an external monitor.
+# The 4060 is on-demand hardware: run one program on it with `nvidia-offload
+# <prog>`, while CUDA and NVENC (DaVinci Resolve, ffmpeg, OBS) reach it
+# directly. The known cost is that DP-1 is unreachable, since nothing here
+# drives the NVIDIA card's outputs — use HDMI for an external monitor.
 
 let
   # The two GPUs, as the kernel and udev name them. Regenerate with:
@@ -35,16 +33,14 @@ let
   # Same iGPU, in the form the udev rule at the bottom matches on.
   intelIdPath = "pci-0000:00:02.0";
 
-  # Run a single program on the dGPU while the desktop stays on Intel:
+  # Run one program on the dGPU while the desktop stays on Intel:
   #   nvidia-offload glxinfo | grep vendor
-  #   nvidia-offload steam
   #
-  # This replaces the script that `prime.offload.enableOffloadCmd` would
-  # install (which is why that option is set to false below). The stock one
-  # points VK_ICD_FILENAMES at nvidia_icd.x86_64.json, copying the naming the
-  # Mesa ICDs use — but NVIDIA ships the file without the .x86_64 infix, so
-  # that path does not exist. Naming a nonexistent ICD file does not fall back
-  # to scanning the default directory; it selects no Vulkan driver at all.
+  # Replaces what `prime.offload.enableOffloadCmd` would install, which is why
+  # that is false below: the stock script points VK_ICD_FILENAMES at
+  # nvidia_icd.x86_64.json, copying the Mesa ICD naming, but NVIDIA ships the
+  # file without the .x86_64 infix. Naming a nonexistent ICD does not fall back
+  # to the default directory — it selects no Vulkan driver at all.
   nvidia-offload = pkgs.writeShellScriptBin "nvidia-offload" ''
     export __NV_PRIME_RENDER_OFFLOAD=1
     export __NV_PRIME_RENDER_OFFLOAD_PROVIDER=NVIDIA-G0
@@ -55,9 +51,8 @@ let
   '';
 in
 {
-  # Despite the name, this is not about running an X server. It is how NixOS
-  # decides to build and load the NVIDIA kernel modules and activate the
-  # `hardware.nvidia` options below; the option name is historical.
+  # Nothing to do with an X server despite the historical name: this is how
+  # NixOS decides to build the NVIDIA modules and apply `hardware.nvidia` below.
   services.xserver.videoDrivers = [ "nvidia" ];
 
   hardware.graphics = {
@@ -82,9 +77,8 @@ in
     modesetting.enable = true; # mandatory for Wayland
     nvidiaSettings = true;
 
-    # Lets the dGPU actually power down when nothing is offloaded onto it.
-    # This is where the battery saving comes from, and it requires
-    # prime.offload.enable below.
+    # Lets the dGPU power down when nothing is offloaded onto it — the battery
+    # saving this whole file is for. Requires prime.offload.enable below.
     powerManagement.enable = true;
     powerManagement.finegrained = true;
 
@@ -104,21 +98,19 @@ in
     pkgs.nvtopPackages.intel
   ];
 
-  # A colon-free stable name for the iGPU, consumed as AQ_DRM_DEVICES in
-  # modules/user/hypr/session.nix.
+  # A colon-free stable name for the iGPU, used as AQ_DRM_DEVICES by
+  # modules/user/hypr/default.nix and modules/sys/greeter.
   #
-  # Aquamarine parses AQ_DRM_DEVICES as a *colon-separated* list, so the stock
-  # /dev/dri/by-path/pci-0000:00:02.0-card symlink cannot be used there: the
-  # colons inside the PCI address split it into three nonexistent paths, the DRM
-  # backend finds no GPU and Hyprland aborts before it ever opens a display.
-  # /dev/dri/cardN has no colons but its numbering is not stable across boots.
+  # Aquamarine parses that variable as a colon-separated list, so the stock
+  # /dev/dri/by-path/pci-0000:00:02.0-card symlink cannot be used: the colons in
+  # the PCI address split it into three nonexistent paths, and Hyprland aborts
+  # before opening a display. /dev/dri/cardN has no colons but is not stable.
   #
-  # Match on ID_PATH rather than KERNELS. KERNELS walks the whole parent chain,
-  # which also matches the simpledrm boot framebuffer hanging off the same
-  # Intel slot — that device is a card[0-9]* too, so it can race for this
-  # symlink and win, leaving Hyprland pointed at a dumb framebuffer. ID_PATH is
-  # an exact string, and simpledrm's is
-  # "pci-0000:00:02.0-platform-simple-framebuffer.0", so it no longer matches.
+  # Matched on ID_PATH rather than KERNELS, which walks the whole parent chain
+  # and so also matches the simpledrm boot framebuffer on the same Intel slot —
+  # a card[0-9]* too, which can win the race for this symlink and leave Hyprland
+  # on a dumb framebuffer. ID_PATH is exact, and simpledrm's ends in
+  # "-platform-simple-framebuffer.0".
   services.udev.extraRules = ''
     SUBSYSTEM=="drm", KERNEL=="card[0-9]*", ENV{ID_PATH}=="${intelIdPath}", SYMLINK+="dri/igpu"
   '';

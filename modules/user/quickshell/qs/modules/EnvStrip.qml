@@ -56,10 +56,7 @@ Item {
                     height: root.beadSize
 
                     Behavior on width {
-                        NumberAnimation {
-                            duration: Style.duration
-                            easing.type: Easing.OutCubic
-                        }
+                        Ease {}
                     }
 
                     RectangularShadow {
@@ -74,10 +71,7 @@ Item {
                         opacity: chip.current ? root.glowOpacity : 0
 
                         Behavior on opacity {
-                            NumberAnimation {
-                                duration: Style.duration
-                                easing.type: Easing.OutCubic
-                            }
+                            Ease {}
                         }
                     }
 
@@ -93,14 +87,11 @@ Item {
 
                             const base = chip.occupied ? root.beadOccupied : root.beadEmpty;
 
-                            return Qt.rgba(Style.text.r, Style.text.g, Style.text.b, beadHover.hovered ? Math.max(base, root.beadHovered) : base);
+                            return Style.fade(Style.text, beadHover.hovered ? Math.max(base, root.beadHovered) : base);
                         }
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: Style.duration
-                                easing.type: Easing.OutCubic
-                            }
+                            ColorEase {}
                         }
                     }
                 }

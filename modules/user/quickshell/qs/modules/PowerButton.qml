@@ -23,10 +23,7 @@ BarChip {
         font.pixelSize: 13
 
         Behavior on color {
-            ColorAnimation {
-                duration: Style.duration
-                easing.type: Easing.OutCubic
-            }
+            ColorEase {}
         }
     }
 }

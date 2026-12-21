@@ -17,13 +17,10 @@ Rectangle {
     color: Style.surfaceCard
 
     border.width: 1
-    border.color: Session.failed ? Style.danger : input.activeFocus ? Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.1) : Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.06)
+    border.color: Session.failed ? Style.danger : input.activeFocus ? Style.fade(Style.text, 0.1) : Style.fade(Style.text, 0.06)
 
     Behavior on border.color {
-        ColorAnimation {
-            duration: Style.duration
-            easing.type: Easing.OutCubic
-        }
+        ColorEase {}
     }
 
     function focusInput() {
@@ -77,7 +74,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
 
                 radius: 4
-                color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.78)
+                color: Style.fade(Style.text, 0.78)
             }
         }
 

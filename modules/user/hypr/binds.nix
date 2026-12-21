@@ -96,16 +96,15 @@ in
 
     # ── globals ────────────────────────────────────────────────────────────
     # The browser and chat live on special workspaces rather than in a slot, so
-    # they overlay whichever task is in front and stay one key away from all of
-    # them. Hyprland keeps reporting the workspace underneath as active, so
-    # raising one of these does not read as leaving the environment.
-    # Deliberately not ALT+W: one slip from SUPER+W, which closes the window.
-    # T and C are unshifted home-adjacent keys on this keyboard's Colemak-DH
-    # layout, so neither needs a layer the way the digits and arrows do.
+    # they overlay whichever task is in front and stay one key from all of them.
+    # Hyprland keeps reporting the workspace underneath as active, so raising
+    # one does not read as leaving the environment. T and C are unshifted
+    # home-adjacent keys on this Colemak-DH layout; deliberately not ALT+W,
+    # which sits one slip from SUPER+W and closes the window.
     #
     # The name is positional. A table argument is accepted and reported as "ok"
-    # but silently toggles the unnamed default special workspace instead, so
-    # this reads as working while opening an empty overlay.
+    # but silently toggles the unnamed default special workspace, so it reads as
+    # working while opening an empty overlay.
     (bind "${mod} + T" ''hl.dsp.workspace.toggle_special("web")'')
     (bind "${mod} + C" ''hl.dsp.workspace.toggle_special("chat")'')
 

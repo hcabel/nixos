@@ -1,18 +1,16 @@
 { pkgs, ... }:
 
 let
-  # Every git operation the desktop shell performs on a worktree goes through
-  # here rather than through Process chains in QML. Branching is four sequential
-  # git calls and deletion is five, each able to fail in a way the user has to be
-  # told about; expressing that as nested QML signal handlers puts the error
-  # handling in the one place it cannot be run by hand. This is also the seam a
-  # work checkout overrides — it replaces one package instead of a QML file that
-  # hot-reloads into the running bar.
+  # Every git operation the shell performs on a worktree, here rather than as
+  # Process chains in QML: branching is four sequential git calls and deletion
+  # five, each able to fail in a way the user has to be told about, and as
+  # nested QML signal handlers that error handling could never be run by hand.
+  # It is also the seam a work checkout overrides, replacing one package rather
+  # than a QML file that hot-reloads into the running bar.
   #
-  # Every subcommand answers with one JSON object on stdout and exits 0, even
-  # when reporting a refusal: the caller is a QML component that has to render
-  # the reason, so a refusal is data rather than a failed process. A non-zero
-  # exit means the invocation itself was wrong.
+  # Every subcommand answers with one JSON object on stdout and exits 0 even
+  # when refusing — the caller has to render the reason, so a refusal is data.
+  # A non-zero exit means the invocation itself was wrong.
   #
   #   task-env list
   #     -> { projects: [ { dir, inLayout, trees: [ path ] } ] }
@@ -25,11 +23,10 @@ let
   #   task-env live [<tree>]
   #     -> { project, live, branch, previous } | { error }
   #
-  # `remove` returns the three-field refusal when the tree holds work that is on
-  # no remote: that is the one refusal the caller can clear, by asking and
-  # retrying with --force. Every other refusal carries `error` alone and is
-  # final, including the last working tree of a project, which --force does not
-  # override because it is a structural rule rather than a safety prompt.
+  # The three-field refusal from `remove` is the one the caller can clear, by
+  # asking and retrying with --force. Every other carries `error` alone and is
+  # final, including a project's last working tree — a structural rule rather
+  # than a safety prompt, so --force does not override it.
   #
   # `live` repoints the project's `.live` symlink, which decides which worktree
   # the machine is built from and which one `~/.claude` and the quickshell config
@@ -46,10 +43,9 @@ let
   # beside it, which `branch` passes the typed text and whose first line of
   # output becomes the branch name. Both live in $XDG_CONFIG_HOME/hcabel-shell.
   #
-  # `unpushed` is only meaningful where the project has remote-tracking refs. A
-  # bare clone made without a fetch refspec has none, and then every commit
-  # counts as unpushed and every deletion asks for confirmation — which is why
-  # converting a project sets `remote.origin.fetch` and fetches.
+  # `unpushed` only means anything where the project has remote-tracking refs. A
+  # bare clone made without a fetch refspec has none, so every commit counts as
+  # unpushed — which is why converting a project sets remote.origin.fetch.
   task-env = pkgs.writeShellApplication {
     name = "task-env";
     runtimeInputs = with pkgs; [
@@ -82,12 +78,11 @@ let
         jq -r '.roots[]? // empty' "$file" 2>/dev/null || true
       }
 
-      # A working tree's project is the parent of its common git directory, so
-      # the layout is read off where git says the repository is rather than
-      # recognised by name. The same lookup answers whether the project is in the
-      # layout at all: a plain checkout's common dir is its own .git, whose
-      # parent is the working tree, and placing a new tree there would nest it
-      # inside that tree.
+      # A tree's project is the parent of its common git directory, so the layout
+      # is read off where git says the repository is rather than matched by name.
+      # The same lookup answers whether the project is in the layout at all: a
+      # plain checkout's common dir is its own .git, whose parent is the working
+      # tree, so a new tree there would nest inside it.
       project_of() {
         git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null
       }
@@ -97,10 +92,10 @@ let
           while IFS= read -r root; do
             [ -d "$root" ] || continue
 
-            # The root itself, then two levels of children — one walk covers a
-            # root that is a project directory and a root that holds them.
-            # Unquoted globs skip dot-entries, which is what keeps .bare out of
-            # the list and stops a .live link listing its target a second time.
+            # The root itself, then two levels of children, so one walk covers a
+            # root that is a project and a root that holds them. Unquoted globs
+            # skip dot-entries, keeping .bare out and stopping a .live link from
+            # listing its target twice.
             for dir in "$root" "$root"/*/ "$root"/*/*/; do
               [ -d "$dir" ] || continue
               top=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || continue
@@ -139,12 +134,9 @@ let
           dirty=true
         fi
 
-        # Commits reachable from HEAD but from no remote-tracking ref. This is
+        # Commits reachable from HEAD but from no remote-tracking ref —
         # deliberately stronger than `git branch -d`, which accepts a branch
-        # merged locally but never pushed — the one case that silently loses
-        # work here. It depends on the project having remote-tracking refs at
-        # all: a bare clone made without a fetch refspec has none, and then
-        # every commit counts as unpushed.
+        # merged locally but never pushed, the one case that silently loses work.
         unpushed=false
         count=$(git -C "$tree" rev-list --count HEAD --not --remotes 2>/dev/null || echo 0)
         if [ "''${count:-0}" -gt 0 ] 2>/dev/null; then
@@ -173,8 +165,8 @@ let
           refuse "$project is not in the worktree layout: its repository holds its own working tree, so a new tree would nest inside it"
         fi
 
-        # The hook decides the name on submit and nothing before it, so the
-        # caller has no path to show until this returns. Absent means identity.
+        # The hook decides the name on submit, so the caller has no path to show
+        # until this returns. Absent means identity.
         hook="''${XDG_CONFIG_HOME:-$HOME/.config}/hcabel-shell/name-hook"
         if [ -x "$hook" ]; then
           raw=$("$hook" "$input") || refuse "naming command failed for: $input"
@@ -187,9 +179,9 @@ let
         git check-ref-format --branch "$name" >/dev/null 2>&1 \
           || refuse "not a usable branch name: $name"
 
-        # The branch keeps the name verbatim — slashes are idiomatic there — while
-        # the directory flattens them, or the tree nests a level deeper and drops
-        # out of the two-level scan.
+        # The branch keeps the name verbatim, since slashes are idiomatic there,
+        # while the directory flattens them — otherwise the tree nests a level
+        # deeper and drops out of the two-level scan.
         target="$project/''${name//\//-}"
 
         if [ -e "$target" ]; then
@@ -232,7 +224,7 @@ let
         fi
 
         # Reuses inspect rather than repeating the checks, so the state the user
-        # is asked to confirm cannot drift from the state that is reported.
+        # confirms cannot drift from the state reported.
         state=$(cmd_inspect "$top")
         dirty=$(printf '%s' "$state" | jq -r '.dirty // false')
         unpushed=$(printf '%s' "$state" | jq -r '.unpushed // false')
@@ -247,8 +239,8 @@ let
           exit 0
         fi
 
-        # --force unconditionally because the gate above is the decision point:
-        # an untracked file already counts as dirty, so anything reaching here is
+        # --force unconditionally: the gate above is the decision point, and an
+        # untracked file already counts as dirty, so anything reaching here is
         # either clean or confirmed.
         git -C "$common" worktree remove --force "$top" \
           || refuse "could not remove the working tree at $top"

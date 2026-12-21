@@ -66,7 +66,7 @@ Item {
                 function shade(empty, full) {
                     const base = slot.occupied ? full : empty;
 
-                    return Qt.rgba(Style.text.r, Style.text.g, Style.text.b, slotHover.hovered ? Math.max(base, root.slotHovered) : base);
+                    return Style.fade(Style.text, slotHover.hovered ? Math.max(base, root.slotHovered) : base);
                 }
 
                 // Full strip height, so a 7px bead is still comfortably clickable.
@@ -85,10 +85,7 @@ Item {
                     height: root.beadSize
 
                     Behavior on width {
-                        NumberAnimation {
-                            duration: Style.duration
-                            easing.type: Easing.OutCubic
-                        }
+                        Ease {}
                     }
 
                     RectangularShadow {
@@ -103,10 +100,7 @@ Item {
                         opacity: slot.active ? root.glowOpacity : 0
 
                         Behavior on opacity {
-                            NumberAnimation {
-                                duration: Style.duration
-                                easing.type: Easing.OutCubic
-                            }
+                            Ease {}
                         }
                     }
 
@@ -119,10 +113,7 @@ Item {
                         color: slot.active ? Style.accent : slot.shade(root.dotEmpty, root.dotOccupied)
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: Style.duration
-                                easing.type: Easing.OutCubic
-                            }
+                            ColorEase {}
                         }
                     }
                 }
@@ -148,10 +139,7 @@ Item {
                         visible: false
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: Style.duration
-                                easing.type: Easing.OutCubic
-                            }
+                            ColorEase {}
                         }
                     }
 
@@ -170,10 +158,7 @@ Item {
                         shadowOpacity: slot.active ? root.glowOpacity : 0
 
                         Behavior on shadowOpacity {
-                            NumberAnimation {
-                                duration: Style.duration
-                                easing.type: Easing.OutCubic
-                            }
+                            Ease {}
                         }
                     }
                 }

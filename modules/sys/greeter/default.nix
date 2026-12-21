@@ -5,23 +5,16 @@
   ...
 }:
 
-# The login screen: greetd running a Quickshell greeter, replacing GDM.
+# The login screen: greetd running the same Quickshell tree as the bar, so the
+# two are visibly one system. Two facts about where it runs shape the rest.
 #
-# The greeter is the same QML tree as the bar, so the login screen and the
-# desktop are visibly one system. Two facts about *where* it runs shape
-# everything below.
+# greetd runs it as an unprivileged `greeter` user that cannot read
+# /home/hcabel, so the tree is published into the store (environment.etc below)
+# rather than symlinked like the bar's — greeter QML edits need a rebuild.
 #
-# First, greetd runs the greeter as an unprivileged `greeter` user, which
-# cannot read /home/hcabel. The hot-reload symlink that serves the bar
-# (modules/user/quickshell/default.nix) is therefore useless here, and the tree
-# has to be published into the store instead — see environment.etc below. The
-# cost is that greeter QML edits need a rebuild, unlike the bar's.
-#
-# Second, this machine has two GPUs and only the Intel one drives the laptop
-# panel (see hosts/msi-laptop/gpu.nix). AQ_DRM_DEVICES is what tells aquamarine
-# so, and it currently lives in hcabel's own Hyprland config, which the greeter
-# does not read. Without it here, the greeter's compositor picks the wrong card
-# and you get a black panel with no way to log in.
+# And only the Intel GPU drives the laptop panel (hosts/msi-laptop/gpu.nix).
+# AQ_DRM_DEVICES tells aquamarine so; it lives in hcabel's Hyprland config,
+# which the greeter does not read, and without it here the panel stays black.
 
 let
   hyprland = config.programs.hyprland.package;
@@ -35,11 +28,10 @@ let
   # once greetd has accepted a password and is ready to launch the session —
   # the compositor has to go with it, or greetd waits forever.
   greeterInner = pkgs.writeShellScript "saturn-greeter-inner" ''
-    # Hyprland has already pointed its stdio at its own log under /run by the
-    # time it runs this, and the child inherits it — so without the redirect a
-    # greeter that fails to load leaves its reason in a file the next boot
-    # deletes. Tagged apart from saturn-greeter so the shell's errors are not
-    # buried in the compositor's debug log.
+    # The child inherits Hyprland's stdio, which points at its own log under
+    # /run — so without this a greeter that fails to load leaves its reason in
+    # a file the next boot deletes. Tagged apart from saturn-greeter to keep
+    # the shell's errors out of the compositor's debug log.
     ${config.systemd.package}/bin/systemd-cat -t saturn-greeter-qs \
       ${pkgs.quickshell}/bin/quickshell --no-color -p /etc/greetd/qs/greeter.qml
     exec ${hyprland}/bin/hyprctl dispatch exit
@@ -91,30 +83,23 @@ let
     # where the udev rule in gpu.nix has no matching device, still starts.
     [ -e /dev/dri/igpu ] && export AQ_DRM_DEVICES=/dev/dri/igpu
 
-    # greetd hands the session process the VT as its stdio, so anything
-    # Hyprland prints on the way up lands on tty1 as visible text in the gap
-    # between the splash quitting and the compositor taking over the display.
-    # Blank the console while it is still ours, then hand stdout and stderr to
-    # the journal — which is also the only reason `journalctl -t saturn-greeter`
-    # has anything in it at all. Before this the greeter's QML warnings went to
-    # a terminal nobody reads.
+    # greetd hands the session process the VT as its stdio, so anything Hyprland
+    # prints on the way up lands on tty1 as visible text in the gap between the
+    # splash quitting and the compositor taking the display. Blank the console
+    # while it is still ours, then hand stdio to the journal — which is why
+    # `journalctl -t saturn-greeter` has anything in it at all.
     printf '\033[2J\033[H\033[?25l' >&2
 
     exec ${config.systemd.package}/bin/systemd-cat -t saturn-greeter \
       ${hyprland}/bin/start-hyprland
   '';
 
-  # The same treatment, for the session the greeter hands over to. greetd gives
-  # every session process the VT as its stdio, not just the greeter, so a
-  # compositor coming up prints over the display it is about to take — and uwsm
-  # is considerably more talkative on the way up than start-hyprland is, a dozen
-  # lines of unit-directory bookkeeping before Hyprland says anything at all.
-  # The greeter has been blanking the console since it was written; the session
-  # never did, which is the terminal text visible between the two.
+  # The same treatment for the session the greeter hands over to, which never
+  # blanked the console — the terminal text visible between the two. uwsm is
+  # especially talkative, a dozen lines before Hyprland says anything.
   #
-  # Takes the journal tag as its first argument and the real argv after it, so
-  # one script covers every entry in sessionsJson rather than each session
-  # needing a wrapper of its own.
+  # Takes the journal tag first and the real argv after, so one script covers
+  # every entry in sessionsJson rather than one wrapper per session.
   sessionWrapper = pkgs.writeShellScript "saturn-session" ''
     printf '\033[2J\033[H\033[?25l' >&2
 
@@ -157,16 +142,14 @@ let
 
           [ -n "$exec" ] || continue
 
-          # greetd is handed argv, not a shell string, so Exec is split here.
-          # Every session on this machine has space-free arguments; the %-codes
-          # the desktop entry spec allows are dropped rather than passed on.
+          # greetd is handed argv, not a shell string, so Exec is split here —
+          # every session here has space-free arguments, and the %-codes the
+          # spec allows are dropped. It goes behind sessionWrapper, tagged with
+          # the session id, so nothing printed on the way up reaches tty1.
           #
-          # Exec goes behind sessionWrapper, with the session id as the journal
-          # tag, so nothing a compositor prints on the way up reaches tty1.
-          #
-          # The XDG variables matter: hyprland-uwsm sets its own via uwsm, but
-          # gnome.desktop is a bare gnome-session that GDM would normally have
-          # launched with this environment already in place.
+          # The XDG variables matter for gnome.desktop, a bare gnome-session
+          # that GDM would have launched with this environment already set;
+          # hyprland-uwsm sets its own via uwsm.
           jq -nc \
             --arg id "$id" \
             --arg label "''${name:-$id}" \
@@ -199,16 +182,13 @@ let
            }' entries > $out
       '';
 
-  # The greeter tree is published into the store rather than symlinked (see the
-  # header), so a qmldir entry naming a file that is not in the store breaks
-  # nothing at build time — it produces a login screen that loads no surface at
-  # all and shows the compositor's background colour, with the QML error going
-  # nowhere. The usual cause is a component that was written but never
-  # `git add`ed, which leaves the flake unable to see it while the qmldir edit
-  # registering it sails through.
-  #
-  # Checked here so that mistake is a failed rebuild rather than a machine you
-  # cannot log into.
+  # Because the tree is published into the store (see the header), a qmldir
+  # entry naming a file the store does not have breaks nothing at build time: it
+  # produces a login screen that loads no surface at all, with the QML error
+  # going nowhere. The usual cause is a component never `git add`ed, which the
+  # flake cannot see while the qmldir edit registering it sails through.
+  # Checked here so that is a failed rebuild rather than a machine you cannot
+  # log into.
   greeterQs = pkgs.runCommandLocal "greetd-qs" {
     src = ../../user/quickshell/qs;
   } ''
@@ -248,38 +228,32 @@ in
     };
   };
 
-  # Hold the last splash frame in the framebuffer instead of dropping to a bare
-  # console, so there is no black gap while Hyprland comes up and takes over
-  # the display. Paired with the stdio redirection in greeterSession above —
-  # retaining the splash over a console that is still printing would only make
-  # the flash harder to read.
-  # The leading "-" is the package unit's, kept: quitting a plymouth that is not
-  # running is not a reason to report a failed unit at every boot.
+  # Hold the last splash frame in the framebuffer rather than dropping to a bare
+  # console, so there is no black gap while Hyprland takes over the display.
+  # Paired with the stdio redirection in greeterSession above, which stops the
+  # console printing underneath it. The leading "-" is the package unit's, kept:
+  # quitting a plymouth that is not running is not a failed unit.
   systemd.services.plymouth-quit.serviceConfig.ExecStart = lib.mkForce [
     ""
     "-${config.boot.plymouth.package}/bin/plymouth quit --retain-splash"
   ];
 
-  # The greeter's copy of the shell. Read-only, world-readable, and identical
-  # to what the bar runs, so components stay shared rather than forked. The
-  # wallpaper rides along inside it rather than being published beside it:
-  # quickshell resolves relative sources only within the tree it was launched
-  # from, so an image one directory up is unreachable from either copy.
+  # The greeter's copy of the shell, identical to what the bar runs so nothing
+  # forks. The wallpaper rides inside the tree rather than beside it: quickshell
+  # resolves relative sources only within the tree it was launched from.
   environment.etc."greetd/qs".source = "${greeterQs}/qs";
   environment.etc."greetd/config/hypr/hyprland.lua".source = greeterLua;
   environment.etc."greetd/sessions.json".source = sessionsJson;
 
-  # The greetd module leaves this user on /var/empty. Qt and quickshell both
-  # want somewhere writable to put a cache, so give it a real home — which is
-  # also where the greeter remembers the last session picked.
+  # The greetd module leaves this user on /var/empty, but Qt and quickshell both
+  # want a writable cache — and this is where the last session picked is kept.
   users.users.greeter = {
     home = "/var/lib/greeter";
     createHome = true;
     homeMode = "0700";
 
-    # logind grants DRM and input by uaccess ACL once the session is registered,
-    # so this is belt and braces — but a greeter that cannot open the GPU is a
-    # machine you cannot log into, and the cost here is nothing.
+    # Redundant with logind's uaccess ACL, but a greeter that cannot open the
+    # GPU is a machine you cannot log into and this costs nothing.
     extraGroups = [
       "video"
       "input"

@@ -29,7 +29,7 @@ Item {
         anchors.fill: parent
 
         radius: root.thickness / 2
-        color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.14)
+        color: Style.fade(Style.text, 0.14)
     }
 
     // Declared before the fill so it lands underneath it.
@@ -79,17 +79,11 @@ Item {
         }
 
         Behavior on width {
-            NumberAnimation {
-                duration: Style.duration
-                easing.type: Easing.OutCubic
-            }
+            Ease {}
         }
 
         Behavior on height {
-            NumberAnimation {
-                duration: Style.duration
-                easing.type: Easing.OutCubic
-            }
+            Ease {}
         }
     }
 }

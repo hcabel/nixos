@@ -19,13 +19,10 @@ Rectangle {
     implicitHeight: pad.implicitHeight + 20
 
     radius: Style.cornerSmall
-    color: root.hovered ? Qt.tint(Style.surfaceCard, Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.07)) : Style.surfaceCard
+    color: root.hovered ? Qt.tint(Style.surfaceCard, Style.fade(Style.text, 0.07)) : Style.surfaceCard
 
     Behavior on color {
-        ColorAnimation {
-            duration: Style.duration
-            easing.type: Easing.OutCubic
-        }
+        ColorEase {}
     }
 
     HoverHandler {
@@ -54,13 +51,10 @@ Rectangle {
             implicitWidth: 2
 
             radius: 1
-            color: root.selected ? Style.accent : Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.14)
+            color: root.selected ? Style.accent : Style.fade(Style.text, 0.14)
 
             Behavior on color {
-                ColorAnimation {
-                    duration: Style.duration
-                    easing.type: Easing.OutCubic
-                }
+                ColorEase {}
             }
         }
 
@@ -69,15 +63,12 @@ Rectangle {
 
             text: root.icon
 
-            color: root.selected ? Style.accent : Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.45)
+            color: root.selected ? Style.accent : Style.fade(Style.text, 0.45)
             font.family: Style.fontFamily
             font.pixelSize: 13
 
             Behavior on color {
-                ColorAnimation {
-                    duration: Style.duration
-                    easing.type: Easing.OutCubic
-                }
+                ColorEase {}
             }
         }
 
@@ -106,13 +97,10 @@ Rectangle {
             color: "transparent"
 
             border.width: 1
-            border.color: root.selected ? Style.accent : Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.25)
+            border.color: root.selected ? Style.accent : Style.fade(Style.text, 0.25)
 
             Behavior on border.color {
-                ColorAnimation {
-                    duration: Style.duration
-                    easing.type: Easing.OutCubic
-                }
+                ColorEase {}
             }
 
             Rectangle {
@@ -127,10 +115,7 @@ Rectangle {
                 opacity: root.selected ? 1 : 0
 
                 Behavior on opacity {
-                    NumberAnimation {
-                        duration: Style.duration
-                        easing.type: Easing.OutCubic
-                    }
+                    Ease {}
                 }
             }
         }

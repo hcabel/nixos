@@ -50,7 +50,7 @@ Item {
 
             text: OsdState.kind === "brightness" ? "" : OsdState.muted ? "" : OsdState.value < 0.5 ? "" : ""
 
-            color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.85)
+            color: Style.fade(Style.text, 0.85)
             font.family: Style.fontFamily
             font.pixelSize: 13
         }

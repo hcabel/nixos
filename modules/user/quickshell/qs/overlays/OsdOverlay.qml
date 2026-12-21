@@ -76,10 +76,7 @@ PanelWindow {
         bottomRightRadius: Style.cornerSmall
 
         Behavior on x {
-            NumberAnimation {
-                duration: Style.duration
-                easing.type: Easing.OutCubic
-            }
+            Ease {}
         }
 
         OsdGauge {

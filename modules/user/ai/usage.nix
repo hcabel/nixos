@@ -8,34 +8,30 @@ let
   # its window ends at. Hooks do not carry them, which is why this is a status
   # line rather than another entry beside the hooks in settings.json.
   #
-  # So this command is both the status line and the desktop bar's sensor. It
-  # reads one payload, folds it into
-  # $XDG_STATE_HOME/hcabel-shell/claude-usage.json, and prints what that file
-  # ends up saying:
+  # So it is both the status line and the desktop bar's sensor: it folds one
+  # payload into $XDG_STATE_HOME/hcabel-shell/claude-usage.json and prints what
+  # that file ends up saying, which is what keeps the bar and the terminal as
+  # two views of one file rather than two disagreeing readings:
   #
   #   { "five_hour": { "used_percentage": 42, "resets_at": 1766332800 },
   #     "seven_day": { "used_percentage": 18, "resets_at": 1766851200 } }
   #
-  # Printing the merged figures rather than the ones just received is what keeps
-  # the bar and the terminal from disagreeing — they are then two views of one
-  # file. A window may be independently absent from either, and an account with
-  # no rate limits at all (an API key rather than a subscription) sends none, in
-  # which case this prints nothing and writes nothing.
+  # Either window may be absent, and an account with no rate limits at all (an
+  # API key rather than a subscription) sends none — then nothing is printed or
+  # written.
   #
   # The fold, not the last write, is the interesting part. Every session reports
   # the same account-wide numbers, so last-writer-wins is nearly right — but a
   # session idle for an hour still re-runs its status line when the permission
-  # mode changes, and would push its hour-old, lower figure over a fresh one.
-  # Inside one window usage only climbs, so a reading wins when its `resets_at`
-  # is further out, or matches and its percentage is higher. That makes a stale
-  # reporter harmless while still letting the figure fall at the one moment it
-  # should: when the window itself has turned over.
+  # mode changes, and would push its hour-old figure over a fresh one. Within a
+  # window usage only climbs, so a reading wins when its `resets_at` is further
+  # out, or matches and its percentage is higher: a stale reporter is harmless,
+  # while the figure can still fall when the window itself turns over.
   #
-  # A window whose `resets_at` has passed is dropped rather than kept, because
-  # Claude Code stops sending a window once it resets and a kept entry would
-  # print a figure the bar — which ages windows out against its own clock — has
-  # already stopped showing. The bar still needs that clock of its own: nothing
-  # runs this between sessions.
+  # A window whose `resets_at` has passed is dropped, because Claude Code stops
+  # sending a window once it resets and a kept entry would print a figure the
+  # bar has already aged out against its own clock. The bar needs that clock
+  # because nothing runs this between sessions.
   claude-usage = pkgs.writeShellApplication {
     name = "claude-usage";
     runtimeInputs = with pkgs; [

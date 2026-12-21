@@ -106,7 +106,7 @@ Panel {
                             visible: parent.path === ""
 
                             radius: 5
-                            color: Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.2)
+                            color: Style.fade(Style.accent, 0.2)
 
                             Text {
                                 anchors.centerIn: parent
@@ -123,7 +123,7 @@ Panel {
                     Text {
                         text: (group.modelData.app || "").toUpperCase()
 
-                        color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.85)
+                        color: Style.fade(Style.text, 0.85)
                         font.family: Style.fontFamily
                         font.pixelSize: Style.fontSizeDetail
                         font.bold: true
@@ -135,7 +135,7 @@ Panel {
                         implicitHeight: 15
 
                         radius: 5
-                        color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.1)
+                        color: Style.fade(Style.text, 0.1)
 
                         Text {
                             id: tally
@@ -143,7 +143,7 @@ Panel {
                             anchors.centerIn: parent
 
                             text: group.modelData.count
-                            color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.7)
+                            color: Style.fade(Style.text, 0.7)
                             font.family: Style.fontFamily
                             font.pixelSize: 9
                             font.bold: true
@@ -153,7 +153,7 @@ Panel {
                     Text {
                         text: group.modelData.collapsed ? "▸" : "▾"
 
-                        color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.42)
+                        color: Style.fade(Style.text, 0.42)
                         font.family: Style.fontFamily
                         font.pixelSize: 12
                     }
@@ -165,7 +165,7 @@ Panel {
                     Text {
                         text: Notifications.since(group.modelData.at)
 
-                        color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.42)
+                        color: Style.fade(Style.text, 0.42)
                         font.family: Style.fontFamily
                         font.pixelSize: Style.fontSizeLabel
                     }
@@ -222,16 +222,13 @@ Panel {
         implicitHeight: 22
 
         radius: 7
-        color: chip.hovered ? Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.12) : Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.06)
+        color: chip.hovered ? Style.fade(Style.text, 0.12) : Style.fade(Style.text, 0.06)
 
         border.width: 1
-        border.color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.09)
+        border.color: Style.fade(Style.text, 0.09)
 
         Behavior on color {
-            ColorAnimation {
-                duration: Style.duration
-                easing.type: Easing.OutCubic
-            }
+            ColorEase {}
         }
 
         HoverHandler {
@@ -249,7 +246,7 @@ Panel {
 
             anchors.centerIn: parent
 
-            color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.6)
+            color: Style.fade(Style.text, 0.6)
             font.family: Style.fontFamily
             font.pixelSize: Style.fontSizeDetail
         }

@@ -67,10 +67,7 @@ Item {
     property real liveDepth: root.targetDepth
 
     Behavior on liveDepth {
-        NumberAnimation {
-            duration: Style.duration
-            easing.type: Easing.OutCubic
-        }
+        Ease {}
     }
 
     readonly property var ins: parent.insets

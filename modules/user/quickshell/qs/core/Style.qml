@@ -6,14 +6,20 @@ import Quickshell
 Singleton {
     id: root
 
+    // The same colour at a different alpha, which is how nearly every surface,
+    // border and dimmed glyph in the tree is derived from a token below.
+    function fade(tint, alpha) {
+        return Qt.rgba(tint.r, tint.g, tint.b, alpha);
+    }
+
     readonly property color surface: "#18162C"
 
     readonly property real surfaceOpacity: 0.25
-    readonly property color surfaceTranslucent: Qt.rgba(surface.r, surface.g, surface.b, surfaceOpacity)
-    readonly property color surfaceCard: Qt.rgba(surface.r, surface.g, surface.b, 0.58)
+    readonly property color surfaceTranslucent: root.fade(root.surface, root.surfaceOpacity)
+    readonly property color surfaceCard: root.fade(root.surface, 0.58)
 
     readonly property color text: "#faf3e6"
-    readonly property color textMuted: Qt.rgba(text.r, text.g, text.b, 0.6)
+    readonly property color textMuted: root.fade(root.text, 0.6)
     readonly property color accent: "#7aa2f7"
     readonly property color danger: "#f7768e"
     readonly property color neutral: "#8b8a99"

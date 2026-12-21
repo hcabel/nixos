@@ -32,7 +32,7 @@ Panel {
                 implicitHeight: 64
 
                 radius: 12
-                color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.13)
+                color: Style.fade(Style.text, 0.13)
             }
         }
 

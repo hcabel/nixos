@@ -33,7 +33,7 @@ Item {
                 fillColor: "transparent"
 
                 strokeWidth: ring.k1 - ring.k0
-                strokeColor: Qt.rgba(root.tint.r, root.tint.g, root.tint.b, root.strength * (root.lod - ring.index - 0.5) / root.lod)
+                strokeColor: Style.fade(root.tint, root.strength * (root.lod - ring.index - 0.5) / root.lod)
 
                 joinStyle: ShapePath.RoundJoin
 

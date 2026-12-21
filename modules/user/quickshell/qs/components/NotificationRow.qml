@@ -15,13 +15,10 @@ Rectangle {
     implicitHeight: pad.implicitHeight + 24
 
     radius: Style.cornerSmall
-    color: root.hovered ? Qt.tint(Style.surfaceCard, Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.07)) : Style.surfaceCard
+    color: root.hovered ? Qt.tint(Style.surfaceCard, Style.fade(Style.text, 0.07)) : Style.surfaceCard
 
     Behavior on color {
-        ColorAnimation {
-            duration: Style.duration
-            easing.type: Easing.OutCubic
-        }
+        ColorEase {}
     }
 
     HoverHandler {
@@ -89,56 +86,21 @@ Rectangle {
                         text: Notifications.timeOf(root.notification)
                         opacity: root.hovered ? 0 : 1
 
-                        color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.28)
+                        color: Style.fade(Style.text, 0.28)
                         font.family: Style.fontFamily
                         font.pixelSize: Style.fontSizeLabel
 
                         Behavior on opacity {
-                            NumberAnimation {
-                                duration: Style.duration
-                                easing.type: Easing.OutCubic
-                            }
+                            Ease {}
                         }
                     }
 
-                    Rectangle {
+                    DismissButton {
                         anchors.centerIn: parent
 
-                        implicitWidth: 18
-                        implicitHeight: 18
+                        revealed: root.hovered
 
-                        radius: 6
-                        opacity: root.hovered ? 1 : 0
-                        color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.08)
-
-                        Behavior on opacity {
-                            NumberAnimation {
-                                duration: Style.duration
-                                easing.type: Easing.OutCubic
-                            }
-                        }
-
-                        Text {
-                            anchors.centerIn: parent
-
-                            text: "✕"
-                            color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.6)
-                            font.family: Style.fontFamily
-                            font.pixelSize: 9
-                        }
-
-                        HoverHandler {
-                            enabled: root.hovered
-
-                            cursorShape: Qt.PointingHandCursor
-                        }
-
-                        TapHandler {
-                            // A zero-opacity item still takes input.
-                            enabled: root.hovered
-
-                            onTapped: root.dismissed()
-                        }
+                        onActivated: root.dismissed()
                     }
                 }
             }
@@ -149,7 +111,7 @@ Rectangle {
                 visible: text !== ""
                 text: root.notification?.body ?? ""
 
-                color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.6)
+                color: Style.fade(Style.text, 0.6)
                 font.family: Style.fontFamily
                 font.pixelSize: Style.fontSizeDetail
 
