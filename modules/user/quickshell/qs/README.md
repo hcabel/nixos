@@ -42,10 +42,25 @@ screen rather than forked.
 - **`tabs/`** — bubbles carved into the rail itself rather than drawn as
   separate surfaces, built on `core/Tab` (`AppLauncher`, `EnvPicker`, `Power`,
   `Osd`). Mutually exclusive via `TabState`, except `Osd`, which opens itself
-  straight off `OsdState` instead of going through `TabState`. `EnvPicker`
-  creates a task environment from a worktree, scanning the roots that
-  `modules/user/quickshell/default.nix` writes to
-  `$XDG_CONFIG_HOME/hcabel-shell/env-roots.json`.
+  straight off `OsdState` instead of going through `TabState`. `EnvPicker` is
+  where worktrees are managed, listing one row per working tree from
+  `task-env list` (see `modules/user/hypr/task-env.nix`, which owns every git
+  invocation and the roots it walks):
+
+  | key | on the selected row |
+  |---|---|
+  | `Enter` | go to its environment, creating one only if it has none |
+  | `Shift+Enter` | branch a new worktree from it, then enter that |
+  | `Delete` | close its windows, remove the worktree and its local branch |
+
+  The name prompt and the deletion confirmation are **modes of this tab**, not
+  tabs of their own — `TabState` allows one open at a time, so a second tab
+  would close the picker and take the selected row with it. While a prompt is up
+  it owns the search field, and the query is held back so typing a name does not
+  re-filter the list underneath.
+
+  `Delete` rather than `Backspace`: `Backspace` is needed to edit the query, and
+  in a fuzzy finder the cursor sits at the end so `Delete` is otherwise unused.
 - **`overlays/`** — layers anchored above everything, for the one case
   `Frame` can't cover: a fullscreen client. `OsdOverlay` mirrors the `Osd`
   tab's gauge; `Toasts` floats notification cards.
@@ -88,6 +103,17 @@ one exception is which directory an environment belongs to, kept in
 `modules/user/quickshell/default.nix`, because `FileView` will not create a
 parent and the first write would otherwise fail silently.
 
+Entering a directory that already has an environment goes to that environment
+rather than allocating a second one for the same worktree. Removing an
+environment **closes the windows it holds** — open windows do not block it, since
+what protects unfinished work is `task-env`'s check on the worktree's
+uncommitted and unpushed state, run before the shell is asked to remove
+anything. The binding is dropped even if a close fails, because `launchDir()`
+degrades a missing directory to `$HOME` and a stale binding would quietly start
+the next agent in the wrong place. Removing the environment you are standing in
+lands you in the one before it in `envs` order; removing any other leaves the
+view alone.
+
 **IPC.** `shell.qml` registers four `IpcHandler` targets — `panels`, `tabs`,
 `osd`, `env` — reachable as `qs -c hcabel ipc call <target> <fn> …`. This is
 what Hyprland keybinds use to toggle a panel/tab, nudge volume/brightness or
@@ -95,8 +121,28 @@ move around the task grid (see `modules/user/hypr/binds.nix`). Calls that can
 be refused, such as `env remove`, return the reason as a string rather than
 failing silently, since a keybind has nowhere to show an error.
 
-Editing a file under `qs/` hot-reloads the shell, but **changing `shell.qml`'s
-own structure needs `systemctl --user restart quickshell`**. A new `IpcHandler`
+`env` additionally answers two questions about a directory rather than about the
+environment in front, because the picker acts on a selected row and not on
+wherever the view happens to be:
+
+```
+qs -c hcabel ipc call env envForDir /home/hcabel/nixos   # -> 1, or -1 if none
+qs -c hcabel ipc call env removeAt 7                     # remove a named one
+```
+
+A new target, **or a new function on an existing one**, stays missing from
+`qs -c hcabel ipc show` until `systemctl --user restart quickshell` — editing
+`shell.qml` is the structural case that does not hot-reload.
+
+Editing a file under `qs/` hot-reloads the shell, but **adding a new object to a
+component needs `systemctl --user restart quickshell`** — not just in
+`shell.qml`. A `Process` or `IpcHandler` added to a component that already
+exists is missing after the reload, and the reload still logs
+`Configuration Loaded`, so the only symptom is a `ReferenceError: <id> is not
+defined` at the moment something first reaches for it. Editing *inside* an
+object that already exists — a function body, a binding, a property — reloads
+normally. **Changing `shell.qml`'s own structure needs a restart** for the same
+reason. A new `IpcHandler`
 target stays missing from `qs -c hcabel ipc show`, and a tab or panel added to
 one of `Frame`'s lists never draws — `TabState` still reports it as open, since
 that only tracks a name, which makes this look like a broken component rather

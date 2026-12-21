@@ -77,6 +77,20 @@ ShellRoot {
             return TaskEnv.removeEnv(TaskEnv.currentEnv);
         }
 
+        // The picker deletes whichever row is selected, which is not necessarily
+        // the environment in front, so removal has to be addressable. The view
+        // only moves when the environment being removed is the current one.
+        function removeAt(env: int): string {
+            return TaskEnv.removeEnv(env);
+        }
+
+        // -1 when the directory has no environment. Lets a caller outside the
+        // shell ask the same question the picker asks before deciding whether
+        // entering a worktree creates an environment or switches to one.
+        function envForDir(cwd: string): int {
+            return TaskEnv.envForDir(cwd);
+        }
+
         function state(): string {
             return JSON.stringify(TaskEnv.state());
         }

@@ -7,14 +7,15 @@
 }:
 
 let
-  claudeSrc = "${config.home.homeDirectory}/nixos/modules/user/ai/claude";
+  # Through .live, the symlink naming which worktree of the ~/nixos project is
+  # the one this machine reads from. See modules/sys/nix.nix for why the choice
+  # is named rather than derived.
+  claudeSrc = "${config.home.homeDirectory}/nixos/.live/modules/user/ai/claude";
+  claudeDir = "${config.home.homeDirectory}/.claude";
 
   # Out-of-store so the context files stay writable and editing one takes effect
   # in the next session with no rebuild — the same reason the QML tree is linked
-  # this way in modules/user/quickshell/default.nix. settings.json in particular
-  # has to stay writable: Claude Code writes the UI preferences back into it at
-  # runtime, which a read-only store symlink would break outright rather than
-  # merely revert.
+  # this way in modules/user/quickshell/default.nix.
   link = path: { source = config.lib.file.mkOutOfStoreSymlink "${claudeSrc}/${path}"; };
 
   # Linked leaf by leaf rather than as one symlink per directory, so that
@@ -42,10 +43,22 @@ in
     inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.openspec
   ];
 
-  home.file = {
-    ".claude/CLAUDE.md" = link "CLAUDE.md";
-    ".claude/settings.json" = link "settings.json";
-  }
-  // linkEach "skills"
-  // linkEach "agents";
+  home.file = linkEach "skills" // linkEach "agents";
+
+  # settings.json and CLAUDE.md are linked by hand rather than through home.file
+  # because Claude Code writes to both at runtime — /effort, /theme and /model
+  # rewrite settings.json, `#` appends to CLAUDE.md — and it does so by creating
+  # a temp file beside the path one readlink deep, then renaming that over the
+  # target. home.file's own link resolves that one step into the store, so the
+  # temp file lands in /nix/store and the write dies with EROFS; pointing
+  # straight at the repo copy puts it in a writable directory instead and the
+  # runtime change persists into the config.
+  #
+  # The cost is that home.file no longer tracks these two paths, so a stray real
+  # file at either one is replaced rather than backed up to .hm-bak.
+  home.activation.claudeWritableFiles = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run mkdir -p "${claudeDir}"
+    run ln -sfn "${claudeSrc}/settings.json" "${claudeDir}/settings.json"
+    run ln -sfn "${claudeSrc}/CLAUDE.md" "${claudeDir}/CLAUDE.md"
+  '';
 }

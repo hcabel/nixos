@@ -142,6 +142,30 @@ Singleton {
         return cwd === "" ? "" : cwd.replace(/\/+$/, "").split("/").pop();
     }
 
+    // Compared rather than used as a key, so a trailing slash on either side
+    // cannot make the same directory look like two.
+    function normalizeDir(cwd) {
+        return String(cwd ?? "").replace(/\/+$/, "");
+    }
+
+    // The environment already bound to a directory, or -1. What stops the picker
+    // handing out a second environment for a worktree that is already open:
+    // two environments on one directory share a worktree while looking like
+    // separate tasks.
+    function envForDir(cwd) {
+        const target = root.normalizeDir(cwd);
+
+        if (target === "")
+            return -1;
+
+        for (const key in root.registry) {
+            if (root.normalizeDir(root.registry[key]?.cwd) === target)
+                return Number(key);
+        }
+
+        return -1;
+    }
+
     function bind(env, cwd) {
         const next = Object.assign({}, root.registry);
 
@@ -327,6 +351,19 @@ Singleton {
     }
 
     function create(cwd) {
+        // Entering a worktree that already has an environment goes there instead
+        // of allocating another. Arriving lands on the same slot that stepping
+        // between environments would, rather than the agent slot, since the
+        // environment is already running and its agent may not be where the work
+        // is.
+        const existing = root.envForDir(cwd);
+
+        if (existing !== -1) {
+            root.focusEnvSlot(existing, root.landingSlot(existing));
+
+            return "";
+        }
+
         const env = root.freeEnv();
 
         if (env === -1)
@@ -341,14 +378,61 @@ Singleton {
         return "";
     }
 
+    // Addressed rather than focused-then-closed: closing the active window would
+    // mean walking the view through every slot of an environment that is being
+    // taken away. Hyprland's selector wants the 0x prefix that the toplevel's
+    // own address does not carry.
+    function closeWindow(address) {
+        const selector = "address:0x" + address;
+
+        Hyprland.dispatch(Hyprland.usingLua ? 'hl.dsp.window.close({ window = "' + selector + '" })' : "closewindow " + selector);
+    }
+
+    // Copied before iterating: each close mutates the model being walked, so
+    // iterating it live skips every other window.
+    function closeEnv(env) {
+        for (let slot = 1; slot <= root.slotCount; slot++) {
+            const ws = root.workspaceFor(root.workspaceId(env, slot));
+
+            for (const toplevel of (ws?.toplevels?.values ?? []).slice())
+                root.closeWindow(toplevel.address);
+        }
+    }
+
+    // Windows no longer block removal. What protects unfinished work is the
+    // check on the worktree's uncommitted and unpushed state, which the caller
+    // runs before getting here; a window open on a committed file is not
+    // evidence of anything worth keeping.
+    //
+    // The binding is dropped unconditionally, even if a close failed. A binding
+    // to a directory that is half-removed is worse than none: launchDir()
+    // degrades a missing directory to $HOME, so a stale entry silently starts
+    // the next agent in the wrong place.
+    // Where to land after removing the environment you were standing in. The one
+    // before it in `envs` order, which never needs a wrap: environment 0 always
+    // exists and always sorts first, so anything removable has something before
+    // it.
+    function envBefore(env) {
+        const list = root.envs;
+        const at = list.indexOf(env);
+
+        return at <= 0 ? 0 : list[at - 1];
+    }
+
     function removeEnv(env) {
         if (env === 0)
             return "environment 0 cannot be removed";
 
-        if (root.envOccupied(env))
-            return "environment " + env + " still holds windows";
+        // Read before the environment is taken apart — afterwards it is gone
+        // from `envs` and has no position to step back from. Removing an
+        // environment other than the current one must not move the view at all.
+        const landing = root.currentEnv === env ? root.envBefore(env) : -1;
 
+        root.closeEnv(env);
         root.unbind(env);
+
+        if (landing !== -1)
+            root.focusEnvSlot(landing, root.landingSlot(landing));
 
         return "";
     }

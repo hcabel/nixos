@@ -87,8 +87,6 @@ in
     # on these modifiers already belong to groups.
     (bind "${mod} + CTRL + up" ''hl.dsp.exec_cmd("${qscall} env focusEnv prev")'')
     (bind "${mod} + CTRL + down" ''hl.dsp.exec_cmd("${qscall} env focusEnv next")'')
-    (bind "${mod} + SHIFT + up" ''hl.dsp.exec_cmd("${qscall} env moveToEnv prev")'')
-    (bind "${mod} + SHIFT + down" ''hl.dsp.exec_cmd("${qscall} env moveToEnv next")'')
 
     # ── globals ────────────────────────────────────────────────────────────
     # The browser and chat live on special workspaces rather than in a slot, so

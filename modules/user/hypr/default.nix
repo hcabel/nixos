@@ -12,6 +12,7 @@ in
     ./wallpaper.nix
     ./kbptr.nix
     ./terminal.nix
+    ./task-env.nix
     ./lock.nix
     ./layer-rules.nix
   ];
