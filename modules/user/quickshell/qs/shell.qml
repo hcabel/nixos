@@ -168,8 +168,8 @@ ShellRoot {
                 ]
 
                 barLeft: [
-                    EnvStrip {},
-                    Credit {}
+                    Credit {},
+                    EnvStrip {}
                 ]
 
                 barCenter: Workspaces {
