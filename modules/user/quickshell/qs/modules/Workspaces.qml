@@ -11,8 +11,11 @@ Item {
 
     required property ShellScreen screen
 
-    readonly property HyprlandMonitor monitor: Hyprland.monitorFor(root.screen)
-    readonly property int activeId: root.monitor?.activeWorkspace?.id ?? -1
+    // Read from TaskEnv rather than from this screen's monitor: it is the one
+    // owner of where in the grid the session is, and deriving a second answer
+    // here drifted from it.
+    readonly property int activeId: TaskEnv.activeId
+    readonly property int env: TaskEnv.currentEnv
 
     // Null until Hyprland has actually created the workspace, which it only
     // does on first use — every slot is drawn regardless.
@@ -52,11 +55,12 @@ Item {
                 required property int index
 
                 readonly property int number: slot.index + 1
-                readonly property var ws: root.workspaceFor(slot.number)
-                readonly property bool active: slot.number === root.activeId
+                readonly property int id: TaskEnv.workspaceId(root.env, slot.number)
+                readonly property var ws: root.workspaceFor(slot.id)
+                readonly property bool active: slot.id === root.activeId
                 readonly property bool occupied: (slot.ws?.toplevels?.values?.length ?? 0) > 0
 
-                readonly property string label: Style.workspaceNames[slot.number] ?? ""
+                readonly property string label: Style.slotRoles[slot.number]?.label ?? ""
                 readonly property bool named: slot.label !== ""
 
                 function shade(empty, full) {
@@ -180,12 +184,11 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                 }
 
-                // dispatch rather than ws.activate(): a workspace Hyprland has
-                // not created yet has no object to activate. The Lua form is
-                // required by Hyprland's new parser, which evaluates the
-                // payload as Lua rather than as a legacy dispatcher name.
+                // Through TaskEnv rather than dispatching directly, so clicking
+                // an empty role slot starts its application exactly as the
+                // keybind does.
                 TapHandler {
-                    onTapped: Hyprland.dispatch(Hyprland.usingLua ? "hl.dsp.focus({ workspace = " + slot.number + " })" : "workspace " + slot.number)
+                    onTapped: TaskEnv.focusEnvSlot(root.env, slot.number)
                 }
             }
         }

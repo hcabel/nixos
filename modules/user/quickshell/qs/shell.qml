@@ -41,6 +41,47 @@ ShellRoot {
         }
     }
 
+    // qs -c hcabel ipc call env focusSlot 5
+    //
+    // Every call that can be refused returns a reason rather than failing
+    // silently, since the caller is a keybind with nowhere to show an error.
+    IpcHandler {
+        target: "env"
+
+        function focusSlot(slot: int): void {
+            TaskEnv.focusSlot(slot);
+        }
+
+        function moveToSlot(slot: int): void {
+            TaskEnv.moveToSlot(slot);
+        }
+
+        function focusEnv(dir: string): void {
+            TaskEnv.focusEnv(dir);
+        }
+
+        function moveToEnv(dir: string): void {
+            TaskEnv.moveToEnv(dir);
+        }
+
+        function create(cwd: string): string {
+            return TaskEnv.create(cwd);
+        }
+
+        function terminal(): void {
+            TaskEnv.terminal();
+        }
+
+        // Not "destroy": that is already a method on every QML object.
+        function remove(): string {
+            return TaskEnv.removeEnv(TaskEnv.currentEnv);
+        }
+
+        function state(): string {
+            return JSON.stringify(TaskEnv.state());
+        }
+    }
+
     // qs -c hcabel ipc call osd volume up
     IpcHandler {
         target: "osd"
@@ -113,6 +154,8 @@ ShellRoot {
                     PowerButton {}
                 ]
 
+                barLeft: EnvStrip {}
+
                 barCenter: Workspaces {
                     screen: instance.modelData
                 }
@@ -126,6 +169,7 @@ ShellRoot {
 
                 tabs: [
                     AppLauncher {},
+                    EnvPicker {},
                     Power {},
                     Osd {}
                 ]

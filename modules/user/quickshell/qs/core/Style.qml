@@ -20,9 +20,14 @@ Singleton {
     readonly property string fontFamily: "SpaceMono Nerd Font"
 
     // Background image for the bar and the greeter. Kept in sync by hand with
-    // modules/user/quickshell/qs/wallpaper.nix, the Nix-side source of truth —
+    // modules/user/quickshell/wallpaper.nix, the Nix-side source of truth —
     // QML can't import a Nix value directly.
-    readonly property string wallpaperSource: "../../anime-cafe.jpg"
+    //
+    // Relative to somewhere inside this tree and never above it: Quickshell
+    // interns the config tree rooted at the directory it was launched from, and
+    // a source that climbs out of that root resolves to nothing. The Image then
+    // fails with no symptom beyond a flat surface where the wallpaper was.
+    readonly property string wallpaperSource: "../anime-cafe.jpg"
 
     readonly property int duration: 250
     readonly property real corner: 18
@@ -38,12 +43,36 @@ Singleton {
 
     readonly property real chipHeight: 20
 
+    // Slots per environment and how many environments exist — the grid is
+    // workspaceCount wide by envCount tall. core/TaskEnv.qml owns how a
+    // workspace id encodes a position in it.
     readonly property int workspaceCount: 9
+    readonly property int envCount: 10
 
-    readonly property var workspaceNames: ({
-        4: "web",
-        5: "code",
-        7: "chat"
+    // The agent slot is what creating an environment opens on; the terminal is
+    // where arriving in an empty one lands, because walking into a task should
+    // not start an agent you did not ask for.
+    readonly property int agentSlot: 4
+    readonly property int terminalSlot: 6
+
+    // Slot roles, and the command each launches when its slot is focused while
+    // empty. The command lives in this table rather than inline in the dispatch
+    // so the editor can become a GUI application later without touching the
+    // navigation path. {cwd} is replaced with the environment's directory,
+    // already shell-quoted by core/TaskEnv.qml.
+    readonly property var slotRoles: ({
+        4: {
+            label: "agent",
+            command: "kitty --directory {cwd} claude"
+        },
+        5: {
+            label: "nvim",
+            command: "kitty --directory {cwd} nvim"
+        },
+        6: {
+            label: "term",
+            command: "kitty --directory {cwd}"
+        }
     })
 
     readonly property var insets: ({

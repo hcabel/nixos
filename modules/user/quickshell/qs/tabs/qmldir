@@ -1,4 +1,5 @@
 module qs.tabs
 AppLauncher 1.0 AppLauncher.qml
+EnvPicker 1.0 EnvPicker.qml
 Osd 1.0 Osd.qml
 Power 1.0 Power.qml

@@ -15,7 +15,6 @@ let
   # SUPER+Return still opens a terminal on the current workspace.
   # "silent" puts the window on the workspace without switching the view to it.
   firefox = "${config.programs.firefox.finalPackage}/bin/firefox";
-  terminal = "${pkgs.kitty}/bin/kitty";
   discord = "${pkgs.vesktop}/bin/vesktop";
 
   # The bluetooth pairing agent, not a window: quickshell drives pairing but
@@ -25,10 +24,13 @@ let
 in
 {
   wayland.windowManager.hyprland.settings.on = [
+    # Both go to overlays rather than numbered workspaces: they belong to no
+    # task, so they stay reachable from every environment instead of occupying a
+    # slot in one. No terminal is started — a task environment opens its own in
+    # the right worktree when its slot is first focused.
     (on "hyprland.start" ''
-      hl.exec_cmd("${firefox}", { workspace = "4 silent" })
-      hl.exec_cmd("${terminal}", { workspace = "6 silent" })
-      hl.exec_cmd("${discord}", { workspace = "7 silent" })
+      hl.exec_cmd("${firefox}", { workspace = "special:web silent" })
+      hl.exec_cmd("${discord}", { workspace = "special:chat silent" })
       hl.exec_cmd("${blueman}")
     '')
   ];

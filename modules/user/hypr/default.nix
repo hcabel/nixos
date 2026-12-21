@@ -59,7 +59,19 @@ in
 
         dwindle = {
           preserve_split = true;
-          special_scale_factor = 0.8;
+
+          # Full size, not the inset 0.8 a scratchpad wants. The browser and
+          # chat overlays are where those windows live rather than somewhere
+          # they are peeked at, so they should fill the work area exactly as a
+          # tiled window does.
+          special_scale_factor = 1.0;
+        };
+
+        binds = {
+          # The overlays are a place you visit, not a mode you stay in: leaving
+          # for a workspace should put the one you were looking at away, instead
+          # of leaving the browser floating over every task you switch to.
+          hide_special_on_workspace_change = true;
         };
 
         ecosystem = {

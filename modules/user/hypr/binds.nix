@@ -5,29 +5,36 @@ let
 
   mod = "SUPER";
 
-  workspaceBinds = builtins.concatLists (
+  # Relative to whichever task environment is in front, rather than naming a
+  # workspace outright — so the same key reaches the same role in every task.
+  # Quickshell resolves the pair to a workspace id, which is why these go
+  # through IPC instead of dispatching directly; see core/TaskEnv.qml. Nothing
+  # is bound to 0 as a slot: slot 0 does not exist, so the key is free for the
+  # picker below.
+  slotBinds = builtins.concatLists (
     builtins.genList (
       i:
       let
-        ws = toString (i + 1);
-        key = toString (if i + 1 == 10 then 0 else i + 1);
+        slot = toString (i + 1);
       in
       [
-        (bind "${mod} + ${key}" "hl.dsp.focus({ workspace = ${ws} })")
-        (bind "${mod} + CTRL + ${key}" "hl.dsp.window.move({ workspace = ${ws} })")
+        (bind "${mod} + ${slot}" ''hl.dsp.exec_cmd("${qscall} env focusSlot ${slot}")'')
+        (bind "${mod} + CTRL + ${slot}" ''hl.dsp.exec_cmd("${qscall} env moveToSlot ${slot}")'')
       ]
-    ) 10
+    ) 9
   );
 
-  # hypr-terminal inherits the focused terminal's cwd (modules/user/hypr/terminal.nix)
-  terminal = "hypr-terminal";
   qscall = "qs -c hcabel ipc call";
 in
 {
   wayland.windowManager.hyprland.settings.bind = [
     # ── launching ──────────────────────────────────────────────────────────
-    (bind "${mod} + Return" ''hl.dsp.exec_cmd("${terminal}")'')
+    # Routed through quickshell so the terminal starts in the current task's
+    # worktree; in environment 0 it passes no directory and hypr-terminal falls
+    # back to inheriting the focused terminal's, as it always has.
+    (bind "${mod} + Return" ''hl.dsp.exec_cmd("${qscall} env terminal")'')
     (bind "${mod} + Space" ''hl.dsp.exec_cmd("${qscall} tabs toggle AppLauncher")'')
+    (bind "${mod} + 0" ''hl.dsp.exec_cmd("${qscall} tabs toggle EnvPicker")'')
     (bind "${mod} + Escape" ''hl.dsp.exec_cmd("${qscall} tabs toggle Power")'')
     (bind "${mod} + N" ''hl.dsp.exec_cmd("${qscall} panels toggle right notifications")'')
     (bind "${mod} + B" ''hl.dsp.exec_cmd("${qscall} panels toggle right bluetooth")'')
@@ -74,6 +81,30 @@ in
     (bind "${mod} + ALT + up" ''hl.dsp.window.swap({ direction = "up" })'')
     (bind "${mod} + ALT + down" ''hl.dsp.window.swap({ direction = "down" })'')
 
+    # ── task environments ──────────────────────────────────────────────────
+    # Vertical because an environment is a row of the grid and a slot is a
+    # column; CTRL moves the view, SHIFT carries the window along. Left/right
+    # on these modifiers already belong to groups.
+    (bind "${mod} + CTRL + up" ''hl.dsp.exec_cmd("${qscall} env focusEnv prev")'')
+    (bind "${mod} + CTRL + down" ''hl.dsp.exec_cmd("${qscall} env focusEnv next")'')
+    (bind "${mod} + SHIFT + up" ''hl.dsp.exec_cmd("${qscall} env moveToEnv prev")'')
+    (bind "${mod} + SHIFT + down" ''hl.dsp.exec_cmd("${qscall} env moveToEnv next")'')
+
+    # ── globals ────────────────────────────────────────────────────────────
+    # The browser and chat live on special workspaces rather than in a slot, so
+    # they overlay whichever task is in front and stay one key away from all of
+    # them. Hyprland keeps reporting the workspace underneath as active, so
+    # raising one of these does not read as leaving the environment.
+    # Deliberately not ALT+W: one slip from SUPER+W, which closes the window.
+    # T and C are unshifted home-adjacent keys on this keyboard's Colemak-DH
+    # layout, so neither needs a layer the way the digits and arrows do.
+    #
+    # The name is positional. A table argument is accepted and reported as "ok"
+    # but silently toggles the unnamed default special workspace instead, so
+    # this reads as working while opening an empty overlay.
+    (bind "${mod} + T" ''hl.dsp.workspace.toggle_special("web")'')
+    (bind "${mod} + C" ''hl.dsp.workspace.toggle_special("chat")'')
+
     # ── groups ─────────────────────────────────────────────────────────────
     (bind "${mod} + G" "hl.dsp.group.toggle()")
     (bind "${mod} + ALT + G" "hl.dsp.window.move({ out_of_group = true })")
@@ -90,5 +121,5 @@ in
     (bind "${mod} + S" ''hl.dsp.exec_cmd("hypr-kbptr detect")'')
     (bind "${mod} + SHIFT + S" ''hl.dsp.exec_cmd("hypr-kbptr grid")'')
   ]
-  ++ workspaceBinds;
+  ++ slotBinds;
 }

@@ -13,6 +13,14 @@ let
       kitty
     ];
     text = ''
+      # An explicit directory wins: a task environment knows the worktree it
+      # belongs to, which beats guessing from whatever terminal happens to be
+      # focused. Checked rather than trusted, since the registry can outlive the
+      # directory it names.
+      if [ "$#" -gt 0 ] && [ -d "$1" ]; then
+        exec kitty --directory "$1"
+      fi
+
       # window-tags.nix already tags every terminal class; tags applied by a
       # window rule come back with a trailing "*", hence the rtrimstr.
       pid=$(hyprctl activewindow -j 2>/dev/null \

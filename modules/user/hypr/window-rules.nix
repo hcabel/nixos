@@ -9,8 +9,10 @@ let
     dialog = {
       float = true;
     };
+    # Pinned, unlike the browser: a chat window belongs to no task, so wherever
+    # it is opened from it should join the overlay rather than take a slot.
     chat = {
-      workspace = "7 silent";
+      workspace = "special:chat silent";
     };
   };
 

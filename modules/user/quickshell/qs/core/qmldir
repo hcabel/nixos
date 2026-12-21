@@ -18,3 +18,4 @@ singleton Style 1.0 Style.qml
 singleton SystemStats 1.0 SystemStats.qml
 Tab 1.0 Tab.qml
 singleton TabState 1.0 TabState.qml
+singleton TaskEnv 1.0 TaskEnv.qml
