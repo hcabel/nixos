@@ -1,9 +1,9 @@
 # hcabel's machine
 
-NixOS `msi-laptop` — Hyprland/Wayland session, fish as the login shell, config
-at `~/nixos`. The points below are the ones agents get wrong by default; for
-anything that changes what's installed or configured, use the `nixos-machine`
-skill.
+NixOS `msi-laptop` — Hyprland/Wayland session, fish as the login shell, config in
+a worktree under `~/nixos`. The points below are the ones agents get wrong by
+default; for anything that changes what's installed or configured, use the
+`nixos-machine` skill.
 
 ## This is NixOS
 
@@ -34,15 +34,16 @@ command.
 
 Your Bash tool runs `bash`. The user's interactive shell is fish, and every
 alias, abbreviation and function it defines sits behind `status is-interactive`
-— so none of them exist for you. `ls` is not `eza`, `cat` is not `bat`, `os` is
-not `nh os`, `g` is not `git`. Run the real command yourself; when you tell the
-user to run something, give them the fish form.
+— so none of them exist for you. `ls` is not `eza`, `cat` is not `bat`, `g` is
+not `git`. Run the real command yourself; when you tell the user to run
+something, give them the fish form. `os` used to belong on that list and no
+longer does: it is a real command on PATH now, so you have the same one they do.
 
 ## What's on PATH
 
 `git` `gh` `nvim` `lazygit` `delta` `difft` `rg` `fd` `bat` `eza` `dust` `jq`
-`fzf` `tldr` `node` `npm` `nh` `nix` `nixfmt` `openspec` `claude` `ffmpeg`
-`hyprctl` `qs` `systemctl` `journalctl` `sudo` `curl` `tar`
+`fzf` `tldr` `node` `npm` `nh` `os` `task-env` `nix` `nixfmt` `openspec`
+`claude` `ffmpeg` `hyprctl` `qs` `systemctl` `journalctl` `sudo` `curl` `tar`
 
 Not installed, despite being the obvious reach:
 

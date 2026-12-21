@@ -7,7 +7,7 @@ import qs.greeter
 // resolves against the same tree the bar uses.
 //
 // It also runs as-is inside a normal session for design work:
-//   qs -p ~/nixos/modules/user/quickshell/qs/greeter.qml
+//   qs -p ~/nixos/.live/modules/user/quickshell/qs/greeter.qml
 // where greetd is unreachable and qs.greeter's Session falls back to dev mode.
 ShellRoot {
     Variants {

@@ -22,12 +22,23 @@ let
   #     -> { tree, branch } | { error }
   #   task-env remove <tree> [--force]
   #     -> { removed: { tree, branch } } | { error } | { error, tree, dirty, unpushed }
+  #   task-env live [<tree>]
+  #     -> { project, live, branch, previous } | { error }
   #
   # `remove` returns the three-field refusal when the tree holds work that is on
   # no remote: that is the one refusal the caller can clear, by asking and
   # retrying with --force. Every other refusal carries `error` alone and is
   # final, including the last working tree of a project, which --force does not
   # override because it is a structural rule rather than a safety prompt.
+  #
+  # `live` repoints the project's `.live` symlink, which decides which worktree
+  # the machine is built from and which one `~/.claude` and the quickshell config
+  # resolve through. It exists because the flip has to be `ln -sfn`: without -n,
+  # a `.live` that already resolves to a directory is followed rather than
+  # replaced, and the new link lands *inside* its own target. That is a one-
+  # character mistake with no feedback, which is the kind this file exists to
+  # take away from the caller. Repointing on environment switch is still
+  # refused — this is an explicit act, never a side effect of changing task.
   #
   # Two files configure this, both read at call time so neither needs a rebuild:
   # `env-roots.json` for which roots `list` walks (written by
@@ -54,6 +65,7 @@ let
         inspect <tree>           branch, dirty and unpushed state of one tree
         branch <from> <name>     create a working tree branched from <from>
         remove <tree> [--force]  remove a working tree and its local branch
+        live [<tree>]            report, or repoint, the project's live tree
       EOF
         exit 2
       }
@@ -255,6 +267,63 @@ let
           '{ removed: { tree: $tree, branch: (if $removedBranch then $branch else null end) } }'
       }
 
+      cmd_live() {
+        tree="''${1-$PWD}"
+
+        # Tests the answer rather than the exit status: inside a bare repository
+        # this succeeds and prints false, and only --show-toplevel then fails —
+        # under errexit that aborts with git's message and no JSON at all, which
+        # is the one thing every command here promises not to do.
+        inside=$(git -C "$tree" rev-parse --is-inside-work-tree 2>/dev/null) || inside=false
+        [ "$inside" = true ] || refuse "not a working tree: $tree"
+        top=$(git -C "$tree" rev-parse --show-toplevel)
+
+        common=$(project_of "$top")
+        [ -n "$common" ] || refuse "cannot locate the repository for: $tree"
+        project=$(dirname "$common")
+
+        bare=$(git -C "$common" rev-parse --is-bare-repository 2>/dev/null) || bare=false
+        if [ "$bare" != true ]; then
+          refuse "$project is not in the worktree layout: its repository holds its own working tree, so there is no choice of live tree to make"
+        fi
+
+        link="$project/.live"
+        if [ -e "$link" ] && [ ! -L "$link" ]; then
+          refuse "$link exists and is not a symlink, so it is not this command's to replace"
+        fi
+
+        current=""
+        if [ -L "$link" ]; then
+          current=$(realpath -e "$link" 2>/dev/null) || current=""
+        fi
+
+        previous=""
+        if [ "$#" -eq 0 ]; then
+          [ -n "$current" ] || refuse "$link does not resolve to a working tree"
+        else
+          # Relative, so the link survives the project directory being moved —
+          # which converting to this layout did once already. -n is what makes
+          # this a command rather than a one-liner: without it an existing
+          # .live is followed instead of replaced, and the new link lands
+          # inside its own target.
+          ln -sfn "$(basename "$top")" "$link" \
+            || refuse "could not point $link at $top"
+          previous="$current"
+          current=$(realpath -e "$link" 2>/dev/null) \
+            || refuse "$link does not resolve to a working tree"
+        fi
+
+        branch=$(cmd_inspect "$current" | jq -r '.branch // ""')
+
+        jq -nc \
+          --arg project "$project" \
+          --arg live "$current" \
+          --arg branch "$branch" \
+          --arg previous "$previous" \
+          '{ project: $project, live: $live, branch: $branch,
+             previous: (if $previous == "" then null else $previous end) }'
+      }
+
       cmd="''${1-}"
       [ -n "$cmd" ] || usage
       shift
@@ -264,6 +333,7 @@ let
         inspect) cmd_inspect "$@" ;;
         branch) cmd_branch "$@" ;;
         remove) cmd_remove "$@" ;;
+        live) cmd_live "$@" ;;
         *) usage ;;
       esac
     '';

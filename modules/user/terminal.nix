@@ -1,5 +1,90 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
+let
+  # Through .live rather than a worktree, matching modules/sys/nix.nix and the
+  # two out-of-store symlinks in modules/user/ai and modules/user/quickshell.
+  liveFlake = "${config.home.homeDirectory}/nixos/.live";
+
+  # `os` used to be a fish abbreviation for `nh os`, which left two things to
+  # go wrong that only a real command can catch.
+  #
+  # nh takes the flake from NH_FLAKE, an absolute path baked into the system
+  # environment at build time. A session started before the rebuild that moved
+  # it keeps the old value for its whole life, so `nh os switch` goes looking
+  # for a flake at wherever ~/nixos used to be and fails with an error about a
+  # path the user never typed. Exporting it here from the value this wrapper was
+  # built with means the config always beats the session.
+  #
+  # Worse once that is fixed: NH_FLAKE names .live, so a switch run from any
+  # other worktree of the project builds the live one and reports success. The
+  # guard below is the only thing standing between "I tested my change" and
+  # having built somebody else's branch.
+  os = pkgs.writeShellApplication {
+    name = "os";
+    runtimeInputs = with pkgs; [
+      nh
+      git
+    ];
+    text = ''
+      # Both, because nh prefers NH_OS_FLAKE over NH_FLAKE and a session carrying
+      # a stale value in either one would otherwise still win.
+      flake="${liveFlake}"
+      export NH_FLAKE="$flake"
+      export NH_OS_FLAKE="$flake"
+
+      sub=""
+      extra=false
+      for arg in "$@"; do
+        case "$arg" in
+          --) break ;;
+          -*) continue ;;
+        esac
+        if [ -z "$sub" ]; then sub="$arg"; else extra=true; fi
+      done
+
+      # Only the subcommands that read the flake can build the wrong tree;
+      # info, rollback and clean have nothing to disagree about.
+      case "$sub" in
+        switch | boot | test | build) ;;
+        *) exec nh os "$@" ;;
+      esac
+
+      # A bare argument past the subcommand may be nh's [INSTALLABLE], or it may
+      # be the value of one of its fifteen-odd value-taking flags — from here
+      # the two are indistinguishable without a flag table that would drift out
+      # of step with nh. So step aside instead: a guard that fails to fire costs
+      # a warning, one that fires wrongly costs a refusal the user cannot argue
+      # their way past.
+      if [ "$extra" = true ]; then
+        exec nh os "$@"
+      fi
+
+      top=$(git -C "$PWD" rev-parse --show-toplevel 2>/dev/null) || exec nh os "$@"
+      live=$(realpath -e "$flake" 2>/dev/null) || exec nh os "$@"
+      if [ "$top" = "$live" ]; then
+        exec nh os "$@"
+      fi
+
+      # Both paths are physical — git reports one and realpath the other — so
+      # the only tree that can reach here and still be unrelated is one in a
+      # different project, where .live is the only answer there is anyway.
+      project=$(dirname "$live")
+      case "$top/" in
+        "$project"/*) ;;
+        *) exec nh os "$@" ;;
+      esac
+
+      cat >&2 <<EOF
+      os: $flake points at $(basename "$live"), but you are in $(basename "$top").
+          nh would build $(basename "$live"), not the tree you are standing in.
+
+          make this tree live:  task-env live .
+          or build this one:    nh os $sub .
+      EOF
+      exit 1
+    '';
+  };
+in
 {
   programs.kitty = {
     enable = true;
@@ -33,6 +118,8 @@
 
     jq # JSON processor
     tealdeer # tldr of help pages
+
+    os # nh os, refusing to build a worktree other than the live one
   ];
 
   programs.fish = {
@@ -48,7 +135,6 @@
     shellAbbrs = {
       g = "git";
       lg = "lazygit";
-      os = "nh os";
       ns = "nix-shell -p";
       nr = "nix run nixpkgs#";
       mk = "mkdir -p";
