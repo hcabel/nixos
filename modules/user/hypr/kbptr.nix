@@ -32,14 +32,22 @@ let
 
   configFile = "${config.xdg.configHome}/wl-kbptr/config";
 
+  # Upstream registers no wl_keyboard.leave handler, so when another layer takes
+  # the keyboard exclusively — any quickshell tab with wantsFocus, hyprlock —
+  # the overlay stays painted over the screen with no way left to dismiss it:
+  # the keys that would pick a label or cancel all go to the new surface.
+  wl-kbptr = pkgs.wl-kbptr.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ./wl-kbptr-exit-on-focus-loss.patch ];
+  });
+
   # wl-kbptr only autoloads $XDG_CONFIG_HOME/wl-kbptr/config, and uwsm does not
   # export XDG_CONFIG_HOME — hence the explicit -c.
   # The lockfile is to avoid multiple instances of wl-kbptr fighting over the same
   hypr-kbptr = pkgs.writeShellApplication {
     name = "hypr-kbptr";
-    runtimeInputs = with pkgs; [
+    runtimeInputs = [
       wl-kbptr
-      util-linux # flock
+      pkgs.util-linux # flock
     ];
     text = ''
       lock="''${XDG_RUNTIME_DIR:-/tmp}/hypr-kbptr.lock"
