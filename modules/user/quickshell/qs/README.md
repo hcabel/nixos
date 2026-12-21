@@ -114,12 +114,20 @@ the next agent in the wrong place. Removing the environment you are standing in
 lands you in the one before it in `envs` order; removing any other leaves the
 view alone.
 
+An environment also removes **itself** once its last window closes — a task with
+nothing open in it is over, and the alternative is a bead in the bar and an
+environment number spent on a task that has finished. Only the binding goes; the
+worktree is untouched, and is still only ever removed from the picker. An
+environment that has never held a window is exempt, because that is also what a
+freshly created one looks like until its agent maps its first window.
+
 **IPC.** `shell.qml` registers four `IpcHandler` targets — `panels`, `tabs`,
 `osd`, `env` — reachable as `qs -c hcabel ipc call <target> <fn> …`. This is
 what Hyprland keybinds use to toggle a panel/tab, nudge volume/brightness or
 move around the task grid (see `modules/user/hypr/binds.nix`). Calls that can
-be refused, such as `env remove`, return the reason as a string rather than
-failing silently, since a keybind has nowhere to show an error.
+be refused, such as `env remove` — bound to `SUPER + CTRL + W`, which closes the
+current environment — return the reason as a string rather than failing
+silently, since a keybind has nowhere to show an error.
 
 `env` additionally answers two questions about a directory rather than about the
 environment in front, because the picker acts on a selected row and not on
