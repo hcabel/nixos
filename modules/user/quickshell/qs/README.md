@@ -32,10 +32,12 @@ screen rather than forked.
   `core/Style` tokens. No daemon access, no singletons.
 - **`modules/`** — the bar's actual content. One file per chip
   (`Battery`, `BluetoothButton`, `Clock`, `EnvStrip`, `Performance`,
-  `PowerButton`, `PowerModeButton`, `Volume`, `Workspaces`), dropped into
+  `PowerButton`, `Volume`, `Workspaces`), dropped into
   `Frame`'s `barLeft`/`barCenter`/`barRight` slots in `shell.qml`. `EnvStrip`
   holds `barLeft` — a bead per task environment, named only for the current
   one — while `Workspaces` in `barCenter` draws that environment's nine slots.
+  `Battery` carries the power-mode glyph as well as the charge, and is what
+  opens `PowerModePanel` — there is no separate chip for the profile.
 - **`panels/`** — side-docked drawers built on `core/Panel`
   (`DemoPanel`, `NotificationCentre`, `BluetoothPanel`, `PowerModePanel`).
   At most one open per edge, arbitrated by the `PanelState` singleton.

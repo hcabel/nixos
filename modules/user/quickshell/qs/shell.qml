@@ -161,7 +161,6 @@ ShellRoot {
                 barRight: [
                     Performance {},
                     Battery {},
-                    PowerModeButton {},
                     BluetoothButton {},
                     Volume {},
                     Clock {},
