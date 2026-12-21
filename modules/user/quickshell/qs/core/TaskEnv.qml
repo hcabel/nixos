@@ -356,9 +356,12 @@ Singleton {
 
         root.bind(env, cwd);
 
-        // Explicitly the new environment's agent slot: currentEnv is still the
-        // one being left, so focusSlot() here would land in the wrong decade.
-        root.focusEnvSlot(env, Style.agentSlot);
+        // The terminal and not the agent, because opening a task should not
+        // start an agent the user did not ask for — its slot key does that.
+        // Named explicitly rather than through focusSlot(), since currentEnv is
+        // still the environment being left and that would land in the wrong
+        // decade.
+        root.focusEnvSlot(env, Style.terminalSlot);
 
         return "";
     }

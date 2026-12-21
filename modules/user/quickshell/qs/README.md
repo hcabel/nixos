@@ -124,7 +124,8 @@ nothing open in it is over, and the alternative is a bead in the bar and an
 environment number spent on a task that has finished. Only the binding goes; the
 worktree is untouched, and is still only ever removed from the picker. An
 environment that has never held a window is exempt, because that is also what a
-freshly created one looks like until its agent maps its first window.
+freshly created one looks like until the terminal it opens on maps its first
+window.
 
 **Claude usage.** `ClaudeUsage` (`core/ClaudeUsage.qml`) is the one piece of
 state the shell does not source itself. Claude Code exposes the subscription's

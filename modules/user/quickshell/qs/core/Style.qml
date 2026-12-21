@@ -55,9 +55,11 @@ Singleton {
     readonly property int workspaceCount: 9
     readonly property int envCount: 10
 
-    // The agent slot is what creating an environment opens on; the terminal is
-    // where arriving in an empty one lands, because walking into a task should
-    // not start an agent you did not ask for.
+    // The terminal is what both creating an environment and arriving in an empty
+    // one open on, because neither opening a task nor walking through one should
+    // start an agent you did not ask for. The agent slot is reached by its own
+    // key, and is named here only so arriving in an environment that already has
+    // one running returns to it.
     readonly property int agentSlot: 4
     readonly property int terminalSlot: 6
 

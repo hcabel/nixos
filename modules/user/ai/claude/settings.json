@@ -35,6 +35,6 @@
     "type": "command",
     "command": "claude-usage"
   },
-  "effortLevel": "high",
+  "effortLevel": "xhigh",
   "theme": "dark"
 }
