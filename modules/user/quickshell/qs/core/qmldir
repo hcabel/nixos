@@ -5,6 +5,8 @@ singleton Backlight 1.0 Backlight.qml
 singleton Bluetooth 1.0 Bluetooth.qml
 singleton ClaudeUsage 1.0 ClaudeUsage.qml
 Bar 1.0 Bar.qml
+ColorEase 1.0 ColorEase.qml
+Ease 1.0 Ease.qml
 ExclusionZone 1.0 ExclusionZone.qml
 Frame 1.0 Frame.qml
 Fullscreen 1.0 Fullscreen.qml

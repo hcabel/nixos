@@ -20,13 +20,10 @@ Rectangle {
     implicitHeight: pad.implicitHeight + 20
 
     radius: Style.cornerSmall
-    color: root.hovered ? Qt.tint(Style.surfaceCard, Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.07)) : Style.surfaceCard
+    color: root.hovered ? Qt.tint(Style.surfaceCard, Style.fade(Style.text, 0.07)) : Style.surfaceCard
 
     Behavior on color {
-        ColorAnimation {
-            duration: Style.duration
-            easing.type: Easing.OutCubic
-        }
+        ColorEase {}
     }
 
     HoverHandler {
@@ -55,13 +52,10 @@ Rectangle {
             implicitWidth: 2
 
             radius: 1
-            color: (root.device?.connected ?? false) ? Style.accent : Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.14)
+            color: (root.device?.connected ?? false) ? Style.accent : Style.fade(Style.text, 0.14)
 
             Behavior on color {
-                ColorAnimation {
-                    duration: Style.duration
-                    easing.type: Easing.OutCubic
-                }
+                ColorEase {}
             }
         }
 
@@ -91,7 +85,7 @@ Rectangle {
                 visible: parent.path === ""
 
                 text: "󰂯"
-                color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.45)
+                color: Style.fade(Style.text, 0.45)
                 font.family: Style.fontFamily
                 font.pixelSize: 12
             }
@@ -122,7 +116,7 @@ Rectangle {
                 Text {
                     text: Bluetooth.statusOf(root.device)
 
-                    color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.6)
+                    color: Style.fade(Style.text, 0.6)
                     font.family: Style.fontFamily
                     font.pixelSize: Style.fontSizeLabel
                     elide: Text.ElideRight
@@ -143,52 +137,15 @@ Rectangle {
             }
         }
 
-        // Holds its slot whether or not the button is showing, so a hover does
-        // not shift the name next to it.
-        Item {
+        // Holds its slot whether or not the ✕ is showing, so a hover does not
+        // shift the name next to it.
+        DismissButton {
             Layout.alignment: Qt.AlignVCenter
 
-            implicitWidth: 18
-            implicitHeight: 18
-
             visible: root.known
+            revealed: root.hovered
 
-            Rectangle {
-                anchors.fill: parent
-
-                radius: 6
-                opacity: root.hovered ? 1 : 0
-                color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.08)
-
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: Style.duration
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
-                Text {
-                    anchors.centerIn: parent
-
-                    text: "✕"
-                    color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.6)
-                    font.family: Style.fontFamily
-                    font.pixelSize: 9
-                }
-
-                HoverHandler {
-                    enabled: root.hovered
-
-                    cursorShape: Qt.PointingHandCursor
-                }
-
-                TapHandler {
-                    // A zero-opacity item still takes input.
-                    enabled: root.hovered
-
-                    onTapped: Bluetooth.forget(root.device)
-                }
-            }
+            onActivated: Bluetooth.forget(root.device)
         }
     }
 }

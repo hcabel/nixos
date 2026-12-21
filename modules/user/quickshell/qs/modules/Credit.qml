@@ -51,10 +51,7 @@ BarChip {
             fill: gauge.tone
 
             Behavior on fill {
-                ColorAnimation {
-                    duration: Style.duration
-                    easing.type: Easing.OutCubic
-                }
+                ColorEase {}
             }
         }
 
@@ -69,10 +66,7 @@ BarChip {
             font.bold: true
 
             Behavior on color {
-                ColorAnimation {
-                    duration: Style.duration
-                    easing.type: Easing.OutCubic
-                }
+                ColorEase {}
             }
         }
     }

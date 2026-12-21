@@ -95,17 +95,11 @@ PanelWindow {
                 }
 
                 Behavior on opacity {
-                    NumberAnimation {
-                        duration: Style.duration
-                        easing.type: Easing.OutCubic
-                    }
+                    Ease {}
                 }
 
                 Behavior on x {
-                    NumberAnimation {
-                        duration: Style.duration
-                        easing.type: Easing.OutCubic
-                    }
+                    Ease {}
                 }
 
                 Timer {

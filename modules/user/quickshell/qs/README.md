@@ -27,10 +27,12 @@ screen rather than forked.
   or UI state — callers read them, they don't track anything themselves. The
   non-singleton pieces (`Background`, `Bar`, `ExclusionZone`, `Frame`,
   `Fullscreen`, `Panel`, `RailShadow`, `Tab`) are the composable building
-  blocks the rest of the tree assembles into a screen.
+  blocks the rest of the tree assembles into a screen. `Ease` and `ColorEase`
+  are the house transition — every `Behavior` in the tree is one of them, so
+  the whole desktop settles on one curve.
 - **`components/`** — small stateless leaf widgets (`Button`, `Switch`,
-  `Meter`, `BarChip`, notification rows/cards, `OsdGauge`, …) built from
-  `core/Style` tokens. No daemon access, no singletons.
+  `Meter`, `BarChip`, `DismissButton`, notification rows/cards, `OsdGauge`, …)
+  built from `core/Style` tokens. No daemon access, no singletons.
 - **`modules/`** — the bar's actual content. One file per chip
   (`Battery`, `BluetoothButton`, `Clock`, `Credit`, `EnvStrip`, `Performance`,
   `PowerButton`, `Volume`, `Workspaces`), dropped into
@@ -178,7 +180,9 @@ normally.
 
 **Style and the wallpaper.** `core/Style.qml` is the one place design
 tokens live — colors, spacing, durations, and the Saturn-stage lockup
-geometry shared with the Plymouth splash and GRUB theme. Its
+geometry shared with the Plymouth splash and GRUB theme. `Style.fade(tint,
+alpha)` is how nearly every surface, border and dimmed glyph is derived from
+one of those colours rather than respelling it as a `Qt.rgba` of components. Its
 `wallpaperSource` is a QML string literal that has to be kept in sync by
 hand with `modules/user/quickshell/wallpaper.nix`, the Nix-side source of
 truth consumed by hyprpaper/GRUB/Plymouth/the greeter — QML can't import a

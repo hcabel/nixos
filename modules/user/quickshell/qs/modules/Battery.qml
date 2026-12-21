@@ -35,10 +35,7 @@ BarChip {
         font.pixelSize: 13
 
         Behavior on color {
-            ColorAnimation {
-                duration: Style.duration
-                easing.type: Easing.OutCubic
-            }
+            ColorEase {}
         }
     }
 
@@ -52,7 +49,7 @@ BarChip {
             anchors.fill: parent
 
             radius: 3
-            color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.16)
+            color: Style.fade(Style.text, 0.16)
         }
 
         // Before the fill so it lands underneath it.
@@ -95,10 +92,7 @@ BarChip {
             }
 
             Behavior on width {
-                NumberAnimation {
-                    duration: Style.duration
-                    easing.type: Easing.OutCubic
-                }
+                Ease {}
             }
         }
     }
@@ -121,10 +115,7 @@ BarChip {
         font.pixelSize: Style.fontSizeDetail
 
         Behavior on color {
-            ColorAnimation {
-                duration: Style.duration
-                easing.type: Easing.OutCubic
-            }
+            ColorEase {}
         }
     }
 }

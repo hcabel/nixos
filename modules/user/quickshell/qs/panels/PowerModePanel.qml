@@ -28,7 +28,7 @@ Panel {
 
             text: PowerMode.label.toUpperCase()
 
-            color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.42)
+            color: Style.fade(Style.text, 0.42)
             font.family: Style.fontFamily
             font.pixelSize: Style.fontSizeLabel
             font.letterSpacing: 0.7

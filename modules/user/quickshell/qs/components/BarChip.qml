@@ -29,13 +29,10 @@ Button {
     interactive: false
 
     border.width: 1
-    border.color: root.active ? Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.45) : Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.08)
+    border.color: root.active ? Style.fade(Style.accent, 0.45) : Style.fade(Style.text, 0.08)
 
     Behavior on border.color {
-        ColorAnimation {
-            duration: Style.duration
-            easing.type: Easing.OutCubic
-        }
+        ColorEase {}
     }
 
     RowLayout {

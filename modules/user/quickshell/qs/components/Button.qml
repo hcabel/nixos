@@ -16,13 +16,10 @@ Rectangle {
     default property alias content: pad.data
 
     radius: Style.cornerSmall
-    color: root.pressed ? Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.22) : root.hovered ? Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.16) : Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.08)
+    color: Style.fade(Style.text, root.pressed ? 0.22 : root.hovered ? 0.16 : 0.08)
 
     Behavior on color {
-        ColorAnimation {
-            duration: Style.duration
-            easing.type: Easing.OutCubic
-        }
+        ColorEase {}
     }
 
     HoverHandler {

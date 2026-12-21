@@ -22,16 +22,13 @@ Rectangle {
     implicitHeight: 40
 
     radius: Style.corner
-    color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.08)
+    color: Style.fade(Style.text, 0.08)
 
     border.width: 1
-    border.color: input.activeFocus ? Style.accent : Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.12)
+    border.color: input.activeFocus ? Style.accent : Style.fade(Style.text, 0.12)
 
     Behavior on border.color {
-        ColorAnimation {
-            duration: Style.duration
-            easing.type: Easing.OutCubic
-        }
+        ColorEase {}
     }
 
     DetailText {

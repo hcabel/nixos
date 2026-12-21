@@ -203,7 +203,7 @@ Tab {
                                         visible: icon.path === ""
 
                                         radius: Style.cornerSmall
-                                        color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.14)
+                                        color: Style.fade(Style.text, 0.14)
 
                                         TitleText {
                                             anchors.centerIn: parent

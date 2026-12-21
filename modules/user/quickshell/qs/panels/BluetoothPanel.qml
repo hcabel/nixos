@@ -51,7 +51,7 @@ Panel {
 
             text: Bluetooth.label.toUpperCase()
 
-            color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.42)
+            color: Style.fade(Style.text, 0.42)
             font.family: Style.fontFamily
             font.pixelSize: Style.fontSizeLabel
             font.letterSpacing: 0.7
@@ -86,7 +86,7 @@ Panel {
                     Text {
                         text: section.modelData.title.toUpperCase()
 
-                        color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.85)
+                        color: Style.fade(Style.text, 0.85)
                         font.family: Style.fontFamily
                         font.pixelSize: Style.fontSizeDetail
                         font.bold: true
@@ -98,7 +98,7 @@ Panel {
                         implicitHeight: 15
 
                         radius: 5
-                        color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.1)
+                        color: Style.fade(Style.text, 0.1)
 
                         Text {
                             id: tally
@@ -106,7 +106,7 @@ Panel {
                             anchors.centerIn: parent
 
                             text: section.modelData.items.length
-                            color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.7)
+                            color: Style.fade(Style.text, 0.7)
                             font.family: Style.fontFamily
                             font.pixelSize: 9
                             font.bold: true

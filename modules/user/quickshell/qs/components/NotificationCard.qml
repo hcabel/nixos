@@ -17,10 +17,10 @@ Rectangle {
     implicitHeight: pad.implicitHeight + Style.padding
 
     radius: Style.cornerSmall
-    color: root.critical ? Qt.tint(Style.surfaceCard, Qt.rgba(Style.danger.r, Style.danger.g, Style.danger.b, 0.18)) : Style.surfaceCard
+    color: root.critical ? Qt.tint(Style.surfaceCard, Style.fade(Style.danger, 0.18)) : Style.surfaceCard
 
     border.width: 1
-    border.color: root.critical ? Qt.rgba(Style.danger.r, Style.danger.g, Style.danger.b, 0.34) : Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.12)
+    border.color: root.critical ? Style.fade(Style.danger, 0.34) : Style.fade(Style.text, 0.12)
 
     HoverHandler {
         id: hover
@@ -103,7 +103,7 @@ Rectangle {
                     implicitHeight: 14
 
                     radius: 5
-                    color: Qt.rgba(Style.danger.r, Style.danger.g, Style.danger.b, 0.2)
+                    color: Style.fade(Style.danger, 0.2)
 
                     Text {
                         id: tag
@@ -125,7 +125,7 @@ Rectangle {
                 Text {
                     text: Notifications.timeOf(root.notification)
 
-                    color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.42)
+                    color: Style.fade(Style.text, 0.42)
                     font.family: Style.fontFamily
                     font.pixelSize: Style.fontSizeLabel
                 }
@@ -149,7 +149,7 @@ Rectangle {
                 visible: text !== ""
                 text: root.notification?.body ?? ""
 
-                color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.6)
+                color: Style.fade(Style.text, 0.6)
                 font.family: Style.fontFamily
                 font.pixelSize: Style.fontSizeDetail
                 lineHeight: 1.35

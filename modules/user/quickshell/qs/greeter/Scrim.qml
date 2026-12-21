@@ -32,17 +32,17 @@ Shape {
 
             GradientStop {
                 position: 0.0
-                color: Qt.rgba(Style.scrim.r, Style.scrim.g, Style.scrim.b, Style.scrimNear)
+                color: Style.fade(Style.scrim, Style.scrimNear)
             }
 
             GradientStop {
                 position: 0.38
-                color: Qt.rgba(Style.scrim.r, Style.scrim.g, Style.scrim.b, Style.scrimMid)
+                color: Style.fade(Style.scrim, Style.scrimMid)
             }
 
             GradientStop {
                 position: 0.68
-                color: Qt.rgba(Style.scrim.r, Style.scrim.g, Style.scrim.b, Style.scrimFar)
+                color: Style.fade(Style.scrim, Style.scrimFar)
             }
         }
 

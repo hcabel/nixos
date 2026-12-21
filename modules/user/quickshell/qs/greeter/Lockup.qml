@@ -80,7 +80,7 @@ Row {
 
         anchors.verticalCenter: parent.verticalCenter
 
-        color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.16)
+        color: Style.fade(Style.text, 0.16)
     }
 
     Text {
@@ -88,7 +88,7 @@ Row {
 
         text: "SATURN"
 
-        color: Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.6)
+        color: Style.fade(Style.text, 0.6)
         font.family: Style.fontFamily
         font.pixelSize: 11
         font.letterSpacing: 3
@@ -102,7 +102,7 @@ Row {
 
         radius: 7
 
-        color: Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.16)
+        color: Style.fade(Style.accent, 0.16)
 
         Text {
             id: badgeLabel

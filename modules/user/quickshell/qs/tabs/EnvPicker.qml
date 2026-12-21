@@ -23,14 +23,14 @@ Tab {
     // the selected row with it.
     property string mode: "list"
 
-    // Held across a prompt so returning to the list restores what the prompt was
-    // about. The query is kept out of the field while a prompt owns it, or
-    // typing a name would re-filter the list underneath.
+    // Held across a prompt so leaving it restores what it was about. The query
+    // stays out of the field while a prompt owns it, or typing a name would
+    // re-filter the list underneath.
     property var pending: null
     property int pendingIndex: 0
 
-    // What the confirmation is about: null until inspect answers, so the prompt
-    // asks nothing until it knows what is at stake.
+    // Null until inspect answers, so the prompt asks nothing until it knows
+    // what is at stake.
     property var risk: null
 
     function enterPrompt(mode, row, index) {
@@ -50,13 +50,9 @@ Tab {
         list.currentIndex = root.pendingIndex;
     }
 
-    function labelOf(path) {
-        return String(path ?? "").replace(/\/+$/, "").split("/").pop();
-    }
-
-    // One row per working tree, flattened out of the projects task-env reports.
-    // The project is carried on every row because leaf names repeat — two
-    // projects each with a `main` tree are indistinguishable by label alone.
+    // One row per working tree, flattened out of what task-env reports. Every
+    // row carries its project because leaf names repeat: two projects each with
+    // a `main` tree are indistinguishable by label alone.
     readonly property var rows: {
         const out = [];
 
@@ -65,8 +61,8 @@ Tab {
                 out.push({
                     tree,
                     project: project.dir,
-                    projectLabel: root.labelOf(project.dir),
-                    label: root.labelOf(tree),
+                    projectLabel: TaskEnv.leafOf(project.dir),
+                    label: TaskEnv.leafOf(tree),
                     inLayout: project.inLayout === true
                 });
             }
@@ -111,15 +107,22 @@ Tab {
         brancher.running = true;
     }
 
+    // task-env answers with one JSON object and exits 0 even when refusing, so
+    // a reply that will not parse is the only hard failure. It comes back as
+    // null and each caller names what it was doing.
+    function parseReply(out) {
+        try {
+            return JSON.parse(out);
+        } catch (e) {
+            return null;
+        }
+    }
+
     // A refusal leaves the prompt standing with the reason under it, rather than
     // closing the picker: every one of them — a name already taken, a naming
     // command that failed — is answered by typing a different name.
     function branchResult(out) {
-        let result = null;
-
-        try {
-            result = JSON.parse(out);
-        } catch (e) {}
+        const result = root.parseReply(out);
 
         if (!result || result.error) {
             root.notice = result?.error ?? "could not create the worktree";
@@ -136,16 +139,16 @@ Tab {
         TabState.close(root.name);
     }
 
-    // The order design.md fixes: inspect, confirm, close windows, then remove.
-    // `task-env remove` cannot be the probe — it deletes a clean tree outright,
-    // which would leave an editor open on a directory that has gone.
+    // Inspect, confirm, close windows, then remove. `task-env remove` cannot be
+    // the probe: it deletes a clean tree outright, leaving an editor open on a
+    // directory that has gone.
     function deleteRow(row, index) {
         if (!row)
             return;
 
-        // Answered from the list rather than by asking, because it is a count
-        // the picker already has. The helper refuses it too; this only decides
-        // whether a confirmation is worth offering, and for this one it is not.
+        // Answered from the list because it is a count the picker already has.
+        // task-env refuses it too; this only decides whether a confirmation is
+        // worth offering, and for this one it is not.
         const project = root.projects.find(p => p.dir === row.project);
 
         if ((project?.trees?.length ?? 0) <= 1) {
@@ -160,11 +163,7 @@ Tab {
     }
 
     function inspectResult(out) {
-        let result = null;
-
-        try {
-            result = JSON.parse(out);
-        } catch (e) {}
+        const result = root.parseReply(out);
 
         if (!result || result.error) {
             root.notice = result?.error ?? "could not inspect the worktree";
@@ -198,11 +197,7 @@ Tab {
     }
 
     function removeResult(out) {
-        let result = null;
-
-        try {
-            result = JSON.parse(out);
-        } catch (e) {}
+        const result = root.parseReply(out);
 
         root.leavePrompt();
 
@@ -241,9 +236,9 @@ Tab {
     }
 
     // task-env owns which roots are walked and how a tree maps to a project, so
-    // the picker asks rather than scanning: the placement of a new tree has to
-    // agree with the grouping of existing ones, and that only holds while one
-    // thing decides both.
+    // the picker asks rather than scanning: where a new tree lands has to agree
+    // with how existing ones are grouped, which only holds while one thing
+    // decides both.
     Process {
         id: brancher
 
@@ -374,10 +369,10 @@ Tab {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
-                // The project the tree will land in is known from the selected
-                // row, so it is shown. The leaf is not: the naming command does
-                // not run until submission, and a locally guessed name it then
-                // overrides would be a path the user is not going to get.
+                // The project is known from the selected row, so it is shown.
+                // The leaf is not: the naming command does not run until
+                // submission, and a guess it then overrides would be a path the
+                // user is never going to get.
                 ColumnLayout {
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -411,8 +406,8 @@ Tab {
                 }
 
                 // Names which of the two applies rather than saying "unsaved
-                // work": uncommitted changes are on disk and recoverable by
-                // looking, whereas commits on no remote vanish with the branch.
+                // work": uncommitted changes are still on disk, while commits
+                // on no remote vanish with the branch.
                 ColumnLayout {
                     anchors.left: parent.left
                     anchors.right: parent.right

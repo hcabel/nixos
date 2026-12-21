@@ -31,16 +31,13 @@ RowLayout {
             implicitHeight: 26
 
             radius: 8
-            color: chip.primary ? Qt.rgba(root.tint.r, root.tint.g, root.tint.b, chip.hovered ? 0.32 : 0.22) : Qt.rgba(Style.text.r, Style.text.g, Style.text.b, chip.hovered ? 0.12 : 0.06)
+            color: chip.primary ? Style.fade(root.tint, chip.hovered ? 0.32 : 0.22) : Style.fade(Style.text, chip.hovered ? 0.12 : 0.06)
 
             border.width: 1
-            border.color: chip.primary ? Qt.rgba(root.tint.r, root.tint.g, root.tint.b, 0.34) : Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.1)
+            border.color: chip.primary ? Style.fade(root.tint, 0.34) : Style.fade(Style.text, 0.1)
 
             Behavior on color {
-                ColorAnimation {
-                    duration: Style.duration
-                    easing.type: Easing.OutCubic
-                }
+                ColorEase {}
             }
 
             HoverHandler {
@@ -59,7 +56,7 @@ RowLayout {
                 anchors.centerIn: parent
 
                 text: chip.modelData.text
-                color: chip.primary ? Qt.lighter(root.tint, 1.3) : Qt.rgba(Style.text.r, Style.text.g, Style.text.b, 0.6)
+                color: chip.primary ? Qt.lighter(root.tint, 1.3) : Style.fade(Style.text, 0.6)
                 font.family: Style.fontFamily
                 font.pixelSize: Style.fontSizeDetail
                 font.bold: chip.primary
@@ -75,7 +72,7 @@ RowLayout {
         visible: root.persistent
 
         text: "PERSISTENT"
-        color: Qt.rgba(root.tint.r, root.tint.g, root.tint.b, 0.6)
+        color: Style.fade(root.tint, 0.6)
         font.family: Style.fontFamily
         font.pixelSize: 9
         font.letterSpacing: 0.4
