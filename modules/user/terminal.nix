@@ -128,7 +128,7 @@ in
 
     shellAliases = {
       ls = "eza -lh --group-directories-first --icons=auto";
-      ll = "eza -lah --group-directories-first --icons=auto";
+      lsa = "eza -lah --group-directories-first --icons=auto";
       ff = "fzf --preview 'bat --style=numbers --color=always {}'";
       cat = "bat -pp";
     };
