@@ -22,6 +22,8 @@
     ../../modules/sys/font.nix
     ../../modules/sys/swap.nix
     ../../modules/sys/gaming.nix
+    # Work machines only — this laptop has no business checking in to Everping.
+    # ../../modules/sys/ninjaone.nix
   ];
 
   networking.hostName = "msi-laptop";
