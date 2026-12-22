@@ -20,10 +20,10 @@ screen rather than forked.
 ## Directories
 
 - **`core/`** — the layout engine and the state everything else reads.
-  Singletons (`Audio`, `Backlight`, `Bluetooth`, `ClaudeUsage`, `Notifications`,
-  `OsdState`, `PanelState`, `PowerMode`, `RailPath`, `Style`, `SystemStats`,
-  `TabState`, `TaskEnv`) are each the one place that owns a piece of
-  hardware/daemon state
+  Singletons (`AgentState`, `Audio`, `Backlight`, `Bluetooth`, `ClaudeUsage`,
+  `Notifications`, `OsdState`, `PanelState`, `PowerMode`, `RailPath`, `Style`,
+  `SystemStats`, `TabState`, `TaskEnv`) are each the one place that owns a piece
+  of hardware/daemon state
   or UI state — callers read them, they don't track anything themselves. The
   non-singleton pieces (`Background`, `Bar`, `ExclusionZone`, `Frame`,
   `Fullscreen`, `Panel`, `RailShadow`, `Tab`) are the composable building
@@ -39,11 +39,21 @@ screen rather than forked.
   `Frame`'s `barLeft`/`barCenter`/`barRight` slots in `shell.qml`. `EnvStrip`
   holds `barLeft` — a bead per task environment, named only for the current
   one — while `Workspaces` in `barCenter` draws that environment's nine slots.
+  A bead also carries its environment's agent state from `AgentState`, as form
+  rather than colour: a ring pulsing out of a filled chip for an agent blocked
+  on the user, an accent outline for one that has only finished, a mark
+  travelling inside a dim chip for one still working, and the bare bead for an
+  environment with nothing waiting.
   `Battery` carries the power-mode glyph as well as the charge, and is what
   opens `PowerModePanel` — there is no separate chip for the profile.
 - **`panels/`** — side-docked drawers built on `core/Panel`
-  (`DemoPanel`, `NotificationCentre`, `BluetoothPanel`, `PowerModePanel`).
-  At most one open per edge, arbitrated by the `PanelState` singleton.
+  (`AgentPanel`, `DemoPanel`, `NotificationCentre`, `BluetoothPanel`,
+  `PowerModePanel`). At most one open per edge, arbitrated by the `PanelState`
+  singleton. `AgentPanel` opens on the **left** (`SUPER + A`), beside the
+  environment beads it is the long form of: it names every environment and the
+  state of the agent in it, which the beads deliberately do not. It shares that
+  edge with the env picker, so the two close each other — which is the right way
+  round, since both are about the same list of environments.
 - **`tabs/`** — bubbles carved into the rail itself rather than drawn as
   separate surfaces, built on `core/Tab` (`AppLauncher`, `EnvPicker`, `Power`,
   `Osd`). Mutually exclusive via `TabState`, except `Osd`, which opens itself
@@ -143,13 +153,40 @@ rather than wait to be told — hence the timer. And its `FileView` sets
 on the first load, or is preloaded, and reading in `onLoaded` is none of those,
 so without it `loaded` never fires and the chip silently stays hidden.
 
-**IPC.** `shell.qml` registers four `IpcHandler` targets — `panels`, `tabs`,
-`osd`, `env` — reachable as `qs -c hcabel ipc call <target> <fn> …`. This is
-what Hyprland keybinds use to toggle a panel/tab, nudge volume/brightness or
-move around the task grid (see `modules/user/hypr/binds.nix`). Calls that can
-be refused, such as `env remove` — bound to `SUPER + CTRL + W`, which closes the
-current environment — return the reason as a string rather than failing
-silently, since a keybind has nowhere to show an error.
+**Agent attention.** `AgentState` (`core/AgentState.qml`) holds one level per
+environment — *blocked on the user*, *finished*, *working*, or nothing — and is
+the only state in the tree pushed in from outside rather than read from a daemon
+or the compositor. `claude-attention` (`modules/user/ai/attention.nix`) is what
+pushes it: Claude Code runs it as a hook with the lifecycle event on stdin, it
+walks `/proc` until an ancestor matches a `hyprctl clients` entry, and forwards
+that window's environment with the level the event maps to. Attribution is
+recomputed from the compositor on every event rather than stamped into the
+terminal at spawn, which is what makes it follow a window moved between
+environments.
+
+It is a level and not a stream, and that is the whole point: the same event
+arriving again leaves the environment in the state it is already in, and
+`idle_prompt` — the reminder an agent sends while it waits — maps to no change
+at all, so a finished environment is never promoted to needing a decision just
+for having been left alone. Focusing an environment clears it, watched from
+`TaskEnv.currentEnv` here rather than cleared by whichever view was on screen,
+and for the same reason the environment in front never accumulates a flag in the
+first place. It persists to `agent.json` beside `envs.json` because a lost flag
+means an agent waits unnoticed, where a lost grid is re-derived on the next
+read. The agent's own notifications are silenced at the source
+(`preferredNotifChannel`), not filtered in `Notifications.qml`: they reach the
+daemon through the terminal, so they arrive carrying the terminal's identity and
+filtering on that would suppress every other terminal program's notifications
+too.
+
+**IPC.** `shell.qml` registers five `IpcHandler` targets — `panels`, `tabs`,
+`osd`, `env`, `agent` — reachable as `qs -c hcabel ipc call <target> <fn> …`.
+This is what Hyprland keybinds use to toggle a panel/tab, nudge
+volume/brightness or move around the task grid (see
+`modules/user/hypr/binds.nix`). Calls that can be refused, such as `env remove`
+— bound to `SUPER + CTRL + W`, which closes the current environment — return the
+reason as a string rather than failing silently, since a keybind has nowhere to
+show an error.
 
 `env` additionally answers two questions about a directory rather than about the
 environment in front, because the picker acts on a selected row and not on
@@ -159,6 +196,27 @@ wherever the view happens to be:
 qs -c hcabel ipc call env envForDir /home/hcabel/nixos   # -> 1, or -1 if none
 qs -c hcabel ipc call env removeAt 7                     # remove a named one
 ```
+
+`agent` is the one target whose caller is not a keybind but a hook — the
+resolver in `modules/user/ai/attention.nix`, run by Claude Code with a lifecycle
+event on stdin:
+
+```
+qs -c hcabel ipc call agent set 2 blocked  # none | working | finished | blocked
+qs -c hcabel ipc call agent clear 2
+qs -c hcabel ipc call agent state
+```
+
+`state` answers the environment in front and the flagged ones, as
+`{"current":1,"levels":{"2":"blocked"}}`. `clear` is not `set … none`: clearing
+is exactly the case that has to reach the environment in front, which `set`
+refuses.
+
+So this target breaks the convention above and returns nothing even from a call
+it refuses: `qs` reports a call it could not place by *printing* to the caller
+rather than by failing, so a reason returned from here would read in the
+resolver's log as the call never having landed. A level the shell refuses is a
+developer error and goes to `journalctl --user -u quickshell` instead.
 
 A new target, **or a new function on an existing one**, stays missing from
 `qs -c hcabel ipc show` until `systemctl --user restart quickshell` — editing

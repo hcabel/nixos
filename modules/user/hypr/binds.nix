@@ -57,6 +57,10 @@ in
     (bind "${mod} + Return" ''hl.dsp.exec_cmd("${qscall} env terminal")'')
     (bind "${mod} + Space" ''hl.dsp.exec_cmd("${qscall} tabs toggle AppLauncher")'')
     (bind "${mod} + Escape" ''hl.dsp.exec_cmd("${qscall} tabs toggle Power")'')
+    # On the left, where the environment beads it explains are: the three panels
+    # below are status drawers that belong beside the status modules, and this
+    # one reads as the long form of what the left of the bar is already showing.
+    (bind "${mod} + A" ''hl.dsp.exec_cmd("${qscall} panels toggle left agent")'')
     (bind "${mod} + N" ''hl.dsp.exec_cmd("${qscall} panels toggle right notifications")'')
     (bind "${mod} + B" ''hl.dsp.exec_cmd("${qscall} panels toggle right bluetooth")'')
     (bind "${mod} + P" ''hl.dsp.exec_cmd("${qscall} panels toggle right powermode")'')

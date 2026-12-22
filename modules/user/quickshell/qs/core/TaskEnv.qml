@@ -138,6 +138,16 @@ Singleton {
         return root.leafOf(root.cwdOf(env));
     }
 
+    // What a view calls an environment out loud: its directory's leaf, or the
+    // number itself for one that has no directory — environment 0, and anything
+    // reached by hand. Here rather than in each view so the bar and the panel
+    // cannot end up calling the same environment two different things.
+    function nameOf(env) {
+        const label = root.labelOf(env);
+
+        return label !== "" ? label : "env " + env;
+    }
+
     // The environment already bound to a directory, or -1. What stops the picker
     // handing out a second environment for a worktree that is already open:
     // two environments on one directory share a worktree while looking like
