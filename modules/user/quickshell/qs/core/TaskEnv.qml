@@ -145,7 +145,11 @@ Singleton {
     function nameOf(env) {
         const label = root.labelOf(env);
 
-        return label !== "" ? label : "env " + env;
+        if (label !== "")
+            return label
+        if (env === 0)
+            return "home"
+        return "env " + env;
     }
 
     // The environment already bound to a directory, or -1. What stops the picker
