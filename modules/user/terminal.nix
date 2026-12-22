@@ -93,7 +93,8 @@ in
       size = 12;
     };
     settings = {
-      background_opacity = "0.58";
+      background = "#18162C";
+      background_opacity = "0.75";
       dynamic_background_opacity = true;
 
       scrollback_lines = 10000;
