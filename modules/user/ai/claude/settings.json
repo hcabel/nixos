@@ -31,10 +31,32 @@
     "defaultMode": "plan"
   },
   "model": "opus",
+  "hooks": {
+    "Notification": [
+      { "hooks": [{ "type": "command", "command": "claude-attention" }] }
+    ],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "claude-attention" }] }],
+    "SubagentStop": [
+      { "hooks": [{ "type": "command", "command": "claude-attention" }] }
+    ],
+    "StopFailure": [
+      { "hooks": [{ "type": "command", "command": "claude-attention" }] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "claude-attention" }] }
+    ],
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "claude-attention" }] }
+    ],
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "claude-attention" }] }
+    ]
+  },
   "statusLine": {
     "type": "command",
     "command": "claude-usage"
   },
   "effortLevel": "xhigh",
+  "preferredNotifChannel": "bell",
   "theme": "dark"
 }

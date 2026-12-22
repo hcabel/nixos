@@ -182,7 +182,11 @@ in
       # ── plugin settings ──
       set -g __done_min_cmd_duration 15000
       set -g __done_notify_sound 0
-      set -g __done_exclude '^(nvim|lazygit)'
+      # claude alongside the editors: every agent session runs well past 15s, so
+      # done would announce each one on exit — a second report of something the
+      # bar's environment beads have already said, and the one notification the
+      # agent's own channel cannot be told not to send.
+      set -g __done_exclude '^(nvim|lazygit|claude)'
 
       # ── git prompt config: set once, not on every render ──
       function _git_segment

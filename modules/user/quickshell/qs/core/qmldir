@@ -1,4 +1,5 @@
 module qs.core
+singleton AgentState 1.0 AgentState.qml
 singleton Audio 1.0 Audio.qml
 Background 1.0 Background.qml
 singleton Backlight 1.0 Backlight.qml

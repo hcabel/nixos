@@ -96,6 +96,29 @@ ShellRoot {
         }
     }
 
+    // qs -c hcabel ipc call agent set 2 blocked
+    //
+    // Void where `env` above answers with a reason, because the caller is a
+    // hook that has its own log and qs reports a call it could not place by
+    // printing to that caller rather than by failing — so a reason returned
+    // from here would be indistinguishable from the call never landing.
+    // A level this refuses is a developer error and goes to the journal.
+    IpcHandler {
+        target: "agent"
+
+        function set(env: int, level: string): void {
+            AgentState.setLevel(env, level);
+        }
+
+        function clear(env: int): void {
+            AgentState.clearLevel(env);
+        }
+
+        function state(): string {
+            return JSON.stringify(AgentState.state());
+        }
+    }
+
     // qs -c hcabel ipc call osd volume up
     IpcHandler {
         target: "osd"
@@ -177,6 +200,7 @@ ShellRoot {
                 }
 
                 panels: [
+                    AgentPanel {},
                     DemoPanel {},
                     NotificationCentre {},
                     BluetoothPanel {},

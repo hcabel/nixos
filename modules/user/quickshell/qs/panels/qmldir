@@ -1,4 +1,5 @@
 module qs.panels
+AgentPanel 1.0 AgentPanel.qml
 DemoPanel 1.0 DemoPanel.qml
 EnvPickerPanel 1.0 EnvPickerPanel.qml
 NotificationCentre 1.0 NotificationCentre.qml
