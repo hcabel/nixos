@@ -114,7 +114,7 @@ in
     # already the environment axis on the arrows above, and not SHIFT + W, which
     # would sit one slip from SUPER + W and close nine windows instead of one.
     (bind "${mod} + CTRL + W" ''hl.dsp.exec_cmd("${qscall} env remove")'')
-    (bind "${mod} + CTRL + T" ''hl.dsp.exec_cmd("${qscall} tabs toggle EnvPicker")'')
+    (bind "${mod} + CTRL + T" ''hl.dsp.exec_cmd("${qscall} panels toggle left EnvPicker")'')
 
     # ── globals ────────────────────────────────────────────────────────────
     # The browser and chat live on special workspaces rather than in a slot, so

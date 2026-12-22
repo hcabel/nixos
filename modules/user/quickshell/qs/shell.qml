@@ -180,12 +180,12 @@ ShellRoot {
                     DemoPanel {},
                     NotificationCentre {},
                     BluetoothPanel {},
-                    PowerModePanel {}
+                    PowerModePanel {},
+                    EnvPickerPanel {}
                 ]
 
                 tabs: [
                     AppLauncher {},
-                    EnvPicker {},
                     Power {},
                     Osd {}
                 ]

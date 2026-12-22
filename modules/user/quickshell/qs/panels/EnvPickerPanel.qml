@@ -4,7 +4,7 @@ import Quickshell.Io
 import qs.core
 import qs.components
 
-Tab {
+Panel {
     id: root
 
     name: "EnvPicker"
@@ -474,6 +474,7 @@ Tab {
                     boundsBehavior: Flickable.StopAtBounds
 
                     model: root.results
+                    spacing: Style.gap
 
                     delegate: Button {
                         id: row

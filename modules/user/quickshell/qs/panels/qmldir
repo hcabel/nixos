@@ -1,5 +1,6 @@
 module qs.panels
 DemoPanel 1.0 DemoPanel.qml
+EnvPickerPanel 1.0 EnvPickerPanel.qml
 NotificationCentre 1.0 NotificationCentre.qml
 BluetoothPanel 1.0 BluetoothPanel.qml
 PowerModePanel 1.0 PowerModePanel.qml
