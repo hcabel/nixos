@@ -9,6 +9,13 @@ Item {
 
     property string edge: "left"
 
+    // PanelState addresses a panel by the edge it is on, while a panel knows
+    // itself by name, so the lookup lives here rather than in every panel that
+    // closes itself.
+    function close() {
+        PanelState.close(root.target);
+    }
+
     onTargetChanged: {
         if (root.target === "")
             root.open = false;

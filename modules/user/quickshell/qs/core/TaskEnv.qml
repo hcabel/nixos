@@ -188,6 +188,10 @@ Singleton {
         // Or the number, handed out again, would start already marked and be
         // reaped before its agent could map a window.
         delete root.everOccupied[env];
+
+        // Or the flag outlives the task it was about: AgentPanel lists every
+        // flagged environment, and the number handed out next inherits it.
+        AgentState.clearLevel(env);
     }
 
     function persist(next) {

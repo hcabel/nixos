@@ -22,6 +22,7 @@
     ../../modules/sys/font.nix
     ../../modules/sys/swap.nix
     ../../modules/sys/gaming.nix
+    ../../modules/sys/task-envs.nix
   ];
 
   networking.hostName = "msi-laptop";

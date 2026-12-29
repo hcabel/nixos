@@ -18,9 +18,9 @@ Panel {
     property var projects: []
     property string notice: ""
 
-    // The prompts are modes of this tab rather than tabs of their own: TabState
-    // allows one open at a time, so a second tab would close the picker and take
-    // the selected row with it.
+    // The prompts are modes of this panel rather than panels of their own:
+    // PanelState allows one panel per edge, so a second one here would close the
+    // picker and take the selected row with it.
     property string mode: "list"
 
     // Held across a prompt so leaving it restores what it was about. The query
@@ -136,7 +136,7 @@ Panel {
             return;
         }
 
-        TabState.close(root.name);
+        root.close();
     }
 
     // Inspect, confirm, close windows, then remove. `task-env remove` cannot be
@@ -218,7 +218,7 @@ Panel {
             return;
         }
 
-        TabState.close(root.name);
+        root.close();
     }
 
     // Rescanned on every open rather than watched: a worktree added since the
@@ -338,7 +338,7 @@ Panel {
                     onKeyPressed: event => {
                         if (event.key === Qt.Key_Escape) {
                             if (root.mode === "list")
-                                TabState.close(root.name);
+                                root.close();
                             else
                                 root.leavePrompt();
                         } else if (root.mode !== "list") {
