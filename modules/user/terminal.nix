@@ -131,6 +131,7 @@ in
       lsa = "eza -lah --group-directories-first --icons=auto";
       ff = "fzf --preview 'bat --style=numbers --color=always {}'";
       cat = "bat -pp";
+      fd = "fd -H";
     };
 
     shellAbbrs = {
