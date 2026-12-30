@@ -160,6 +160,52 @@ in
         set -l dir (fd --type d --hidden --exclude .git | fzf --preview "eza --tree --level=1 --icons {}")
         test -n "$dir"; and cd $dir
       '';
+      bclone = ''
+        set -l url $argv[1]
+        if test -z "$url"
+          echo "usage: bclone <url> [dir]" >&2
+          return 2
+        end
+
+        set -l dir $argv[2]
+        test -z "$dir"; and set dir (basename $url | string replace -r '\.git$' "")
+
+        if test -e $dir
+          echo "bclone: already exists: $dir" >&2
+          return 1
+        end
+
+        set -l abs (realpath -m $dir)
+
+        git clone --bare $url $abs/.bare
+        or return 1
+
+        # A bare clone carries no remote-tracking refs, so every commit would
+        # count as unpushed until this is set and fetched — the same fix
+        # task-env's migration notes apply by hand.
+        git -C $abs/.bare config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'
+        and git -C $abs/.bare fetch origin
+        or begin
+          echo "bclone: cloned, but fetching remote-tracking refs failed" >&2
+          return 1
+        end
+
+        set -l branch (git -C $abs/.bare symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | string replace 'origin/' "")
+        if test -z "$branch"
+          echo "bclone: could not determine the default branch" >&2
+          return 1
+        end
+
+        # Absolute target: -C chdirs before running the command, so a
+        # relative path here would resolve against .bare instead of $abs.
+        git -C $abs/.bare worktree add $abs/$branch $branch
+        or return 1
+
+        ln -sfn $branch $abs/.live
+        or return 1
+
+        cd $abs/$branch
+      '';
     };
 
     plugins = with pkgs.fishPlugins; [
