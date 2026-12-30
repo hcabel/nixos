@@ -63,14 +63,17 @@ misconfigured or that a dependency step was skipped. Reach it with
 `nix run nixpkgs#<pkg>`, or for a build, `nix shell nixpkgs#gcc nixpkgs#gnumake`.
 
 ## Comments
-
-Default to no comment. Only add one when it carries a non-obvious *why* — a
-hidden constraint, a trade-off, a workaround, something that would surprise a
-reader — never to restate what the code already says. A single short clause can
-go inline; multi-sentence reasoning goes in its own paragraph directly above the
-code, written as filled prose with each line used to the available width before
-wrapping. When editing an existing comment paragraph, reflow the whole block
-rather than appending to its last line.
+- Default to no comment. Good names and small functions come first.
+- Write a comment only for: why a choice was made, a non-obvious
+constraint or workaround, or a public API contract.
+- Never narrate what the next line does.
+- Never describe the edit you just made ("Updated to...", "Now uses...").
+That belongs in the commit message.
+- Never leave commented-out code.
+- A sentence can only start at the start of a new line or at the middle of the previous one.
+- A sentence can never end at the begging of a new line.
+ Never wrap a sentence just before the end, it's best to inline it and make this line a bit longer.
+- It can never be longer that 5 line unless it's a doc comment. If so this should be a decision written somewhere else.
 
 ## Commit messages
 
