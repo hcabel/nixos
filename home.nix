@@ -12,6 +12,7 @@
     modules/user/firefox.nix
     modules/user/quickshell
     modules/user/gaming.nix
+    modules/user/voxtype.nix
   ];
 
   gtk = {

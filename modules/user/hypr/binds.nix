@@ -88,6 +88,15 @@ in
       locked = true;
     })
 
+    # ── dictation ──────────────────────────────────────────────────────────
+    # Hold V to dictate a sentence, SHIFT + V to toggle and talk a long prompt
+    # through without holding a key down. The release bind is the whole of what
+    # makes the first one push-to-talk; start and stop reach the daemon as
+    # SIGUSR1/SIGUSR2, so the pair cannot desync into a recording left running.
+    (bind "${mod} + V" ''hl.dsp.exec_cmd("voxtype record start")'')
+    (bindOpts "${mod} + V" ''hl.dsp.exec_cmd("voxtype record stop")'' { release = true; })
+    (bind "${mod} + SHIFT + V" ''hl.dsp.exec_cmd("voxtype record toggle")'')
+
     # ── window management ──────────────────────────────────────────────────
     (bind "${mod} + W" "hl.dsp.window.close()")
     (bind "${mod} + F" ''hl.dsp.window.float({ action = "toggle" })'')

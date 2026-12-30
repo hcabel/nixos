@@ -12,6 +12,13 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Follows the unstable input rather than nixpkgs: upstream pins
+    # nixos-unstable itself, so this builds against what it is tested on
+    # without locking a fourth nixpkgs.
+    voxtype = {
+      url = "github:peteonrails/voxtype/v1.4.5";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
   };
 
   outputs =
